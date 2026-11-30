@@ -3,22 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>PHOENIX | Product Admin</title>
   <link rel="icon" type="image/png" href="/phoenix-favicon.png">
+  <title>PHOENIX | Product Admin</title>
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 <div class="shell">
-  <aside>
+  <aside class="admin-sidebar">
     <a class="brand phoenix-admin-brand" href="index.html">
       <img src="/phoenix-mark.png" alt="PHOENIX logo">
       <span>PHOENIX<small>ADMIN PANEL</small></span>
     </a>
-    <p class="label">УДИРДЛАГА</p>
-    <a class="nav active" href="#dashboard">▦ Хянах самбар</a>
-    <a class="nav" href="#products">▣ Барааны бүртгэл</a>
-    <a class="nav" href="index.html">↗ Вебсайт руу буцах</a>
-    <div class="foot">PHOENIX BIKE SERVICE<br><small>Барааны удирдлага</small></div>
+
+    <nav class="admin-nav">
+      <p class="label">ЕРӨНХИЙ</p>
+      <a class="nav active" href="#dashboard">▦ Хянах самбар</a>
+
+      <p class="label">УДИРДЛАГА</p>
+      <a class="nav" href="#orders">▤ Захиалгууд</a>
+      <a class="nav" href="#products">▣ Барааны бүртгэл</a>
+      <a class="nav" href="#inventory">▥ Барааны нөөц</a>
+      <a class="nav" href="#customerAnalyticsSection">♙ Хэрэглэгчид</a>
+
+      <p class="label">AI INTELLIGENCE</p>
+      <a class="nav" href="#salesStats">▧ Борлуулалтын тайлан</a>
+      <a class="nav" href="#aiBusinessInsights">✦ AI Insights</a>
+      <a class="nav" href="#smartForecastSection">◷ Smart Forecast</a>
+      <a class="nav" href="#trendAnalysisSection">↗ Trend Analysis</a>
+
+      <p class="label">ХАРИЛЦАА</p>
+      <a class="nav" href="#aiBusinessChat">✧ AI Business Chat</a>
+      <a class="nav" href="#adminChat">▣ Хэрэглэгчийн чат</a>
+
+      <p class="label">БУСАД</p>
+      <a class="nav" href="index.html">↗ Вебсайт руу буцах</a>
+    </nav>
+
+    <div class="foot">PHOENIX BIKE SERVICE<br><small>ADMINISTRATION SYSTEM</small></div>
   </aside>
 
   <main>
@@ -31,7 +52,7 @@
     </header>
 
     <section class="login" id="login">
-      <div class="mark">V</div>
+      <div class="mark">P</div>
       <p class="label">SECURE ACCESS</p>
       <h2>Админ нэвтрэх</h2>
       <p class="muted">Нэвтрэх нууц үгээ оруулна уу.</p>
@@ -253,7 +274,7 @@
       </section>
       <!-- ADMIN LIVE CHAT END -->
 
-      <div class="stats">
+      <div class="stats" id="inventory">
         <div class="stat"><small>НИЙТ БАРАА</small><strong id="total">0</strong></div>
         <div class="stat"><small>ДУУСАХ ДӨХСӨН</small><strong id="low">0</strong></div>
         <div class="stat"><small>БАРААГҮЙ</small><strong id="empty">0</strong></div>
@@ -300,6 +321,7 @@
           </table>
         </div>
         <p id="message" class="muted"></p>
+      </section>
 
       <section class="panel" id="orders" style="margin-top:28px">
         <div class="panelhead">
@@ -328,7 +350,6 @@
             </tbody>
           </table>
         </div>
-      </section>
       </section>
     </section>
   </main>
@@ -385,7 +406,7 @@
         style="width:150px;height:120px;object-fit:contain;border-radius:12px;"
       >
     </div>
-    <small class="muted">JPEG, PNG, WEBP · 10MB хүртэл</small>
+    <small class="muted">JPEG, PNG, WEBP · 700KB хүртэл</small>
 
     <label>Тайлбар
       <textarea name="description" maxlength="1000" rows="4" placeholder="Барааны тайлбар..."></textarea>

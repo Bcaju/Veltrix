@@ -1,13 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg: #080808;
+  --bg: #080b09;
   --panel: #111713;
   --panel2: #171f19;
   --line: #29352b;
-  --lime: #B8FF00;
-  --text: #FFFFFF;
-  --muted: #C0C0C0;
+  --lime: #baff00;
+  --text: #f1f5ef;
+  --muted: #8b978b;
   --red: #ff6565;
 }
 
@@ -347,7 +347,7 @@ dialog .panelhead h2 { margin: 0; }
   .formgrid { grid-template-columns: 1fr; gap: 0; }
 }
 
-/* PHOENIX SALES ANALYTICS */
+/* VELTRIX SALES ANALYTICS */
 .sales-chart {
   min-height: 220px;
   padding: 18px 8px 8px;
@@ -468,7 +468,7 @@ dialog .panelhead h2 { margin: 0; }
   }
 }
 
-/* ===== PHOENIX ADMIN LIVE CHAT ===== */
+/* ===== VELTRIX ADMIN LIVE CHAT ===== */
 
 .admin-chat-layout {
   display: grid;
@@ -741,7 +741,7 @@ dialog .panelhead h2 { margin: 0; }
   font-size: 12px;
 }
 
-/* PHOENIX AI BUSINESS INSIGHTS */
+/* VELTRIX AI BUSINESS INSIGHTS */
 .ai-insights-section {
   margin-top: 24px;
   padding: 20px;
@@ -799,7 +799,7 @@ dialog .panelhead h2 { margin: 0; }
   }
 }
 
-/* PHOENIX SMART FORECAST */
+/* VELTRIX SMART FORECAST */
 #smartForecast {
   margin-top: 16px;
 }
@@ -851,7 +851,7 @@ dialog .panelhead h2 { margin: 0; }
   }
 }
 
-/* PHOENIX TREND ANALYSIS */
+/* VELTRIX TREND ANALYSIS */
 #trendAnalysis {
   margin-top: 16px;
 }
@@ -983,7 +983,7 @@ dialog .panelhead h2 { margin: 0; }
   }
 }
 
-/* PHOENIX CUSTOMER ANALYTICS */
+/* VELTRIX CUSTOMER ANALYTICS */
 .customer-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1055,20 +1055,24 @@ dialog .panelhead h2 { margin: 0; }
 }
 
 
-/* PHOENIX ADMIN — MOBILE RESPONSIVE FIX */
-@media (max-width: 850px) {
+/* ===== VELTRIX MOBILE ADMIN ===== */
+
+@media (max-width: 700px) {
   .shell {
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
+    display: block;
   }
 
   aside {
+    position: sticky;
+    top: 0;
+    z-index: 50;
     display: flex;
     flex-direction: row;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    padding: 12px;
+    gap: 8px;
+    padding: 10px;
+    overflow-x: auto;
+    white-space: nowrap;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
@@ -1079,98 +1083,43 @@ dialog .panelhead h2 { margin: 0; }
   }
 
   .brand {
-    flex: 0 0 100%;
-    font-size: 27px;
-    margin-bottom: 4px;
+    flex: 0 0 auto;
+    font-size: 23px;
+  }
+
+  .brand small {
+    font-size: 8px;
   }
 
   .nav {
-    display: inline-flex;
-    flex: 1 1 auto;
-    justify-content: center;
-    align-items: center;
-    min-width: 0;
+    flex: 0 0 auto;
+    padding: 10px;
     margin: 0;
-    padding: 10px 8px;
-    font-size: 12px;
-    text-align: center;
+    font-size: 11px;
   }
 
   main {
-    width: 100%;
-    min-width: 0;
-    padding: 18px;
+    padding: 16px 12px 35px;
   }
 
   header,
-  .panelhead {
+  .panelhead,
+  .welcome {
     flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+
+  h2 {
+    font-size: 22px;
   }
 
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .formgrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .panel,
-  .login,
-  #dashboard,
-  .welcome {
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  .tablewrap,
-  .customer-table-wrap {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-
-  input,
-  select,
-  textarea {
-    max-width: 100%;
-  }
-}
-
-@media (max-width: 520px) {
-  main {
-    padding: 12px;
-  }
-
-  h1 {
-    font-size: 26px;
-    overflow-wrap: anywhere;
-  }
-
-  h2 {
-    font-size: 20px;
-  }
-
-  .welcome {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .panel {
-    padding: 12px;
-  }
-
-  .panelhead {
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .panelhead button {
-    max-width: 100%;
-  }
-
-  .stats {
-    gap: 8px;
+    gap: 9px;
   }
 
   .stat {
@@ -1179,53 +1128,275 @@ dialog .panelhead h2 { margin: 0; }
   }
 
   .stat strong {
-    font-size: 20px;
+    font-size: 21px;
     overflow-wrap: anywhere;
   }
 
-  .toolbar {
-    grid-template-columns: minmax(0, 1fr);
+  .stat small {
+    font-size: 9px;
   }
 
-  .formgrid {
-    grid-template-columns: minmax(0, 1fr);
+  .formgrid,
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .tablewrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tablewrap table {
+    min-width: 620px;
+  }
+
+  .admin-chat-layout {
+    grid-template-columns: 1fr;
     gap: 12px;
   }
 
-  .login {
-    width: 100%;
-    padding: 20px 14px;
+  .admin-chat-list {
+    max-height: 190px;
+    overflow-y: auto;
   }
 
-  button {
-    max-width: 100%;
+  .admin-chat-messages {
+    min-height: 200px;
+    max-height: 40vh;
+  }
+
+  .admin-chat-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .admin-chat-actions button {
+    flex: 1;
+  }
+
+  .login {
+    margin: 5vh auto;
+    padding: 24px 18px;
+  }
+
+  .customer-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .customer-summary-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .ai-insights-list {
+    grid-template-columns: 1fr;
+  }
+
+  .trend-products {
+    grid-template-columns: 1fr;
+  }
+
+  dialog {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  dialog .formgrid {
+    grid-template-columns: 1fr;
+  }
+
+  dialog button[type="submit"] {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .customer-table-wrap {
+    overflow-x: auto;
   }
 }
+
+@media (max-width: 380px) {
+  main {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .stats {
+    gap: 7px;
+  }
+
+  .stat {
+    padding: 9px;
+  }
+
+  .admin-chat-form {
+    flex-direction: column;
+  }
+
+  .admin-chat-form button {
+    width: 100%;
+  }
+
+  .customer-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-summary-card:last-child {
+    grid-column: auto;
+  }
+}
+
+/* ===== END MOBILE ADMIN ===== */
 
 
 /* PHOENIX ADMIN BRAND */
 .phoenix-admin-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
 }
 
 .phoenix-admin-brand img {
-    width: 42px;
-    height: 42px;
-    object-fit: contain;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
 }
 
 .phoenix-admin-brand span {
-    color: #fff;
-    font-weight: 900;
+  color: #fff;
+  font-weight: 900;
 }
 
 .phoenix-admin-brand small {
-    display: block;
-    color: #B8FF00;
-    font-size: 9px;
-    letter-spacing: 2px;
-    margin-top: 4px;
+  display: block;
+  color: #B8FF00;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-top: 4px;
 }
+
+
+/* ===== PHOENIX ADMIN SIDEBAR REDESIGN ===== */
+.shell {
+  min-height: 100vh;
+}
+
+.shell > .admin-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 16px;
+  background: #090d0a;
+  border-right: 1px solid #29352b;
+  scrollbar-width: thin;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.admin-nav .label {
+  margin: 18px 8px 5px;
+  color: #849184;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  font-weight: 800;
+}
+
+.admin-nav .nav {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #c0c9c0;
+  text-decoration: none;
+  font-size: 13px;
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.admin-nav .nav:hover,
+.admin-nav .nav.active {
+  color: #b8ff00;
+  background: rgba(184, 255, 0, .09);
+  border-color: rgba(184, 255, 0, .2);
+}
+
+.admin-sidebar .foot {
+  margin-top: auto;
+  padding: 18px 8px 4px;
+  border-top: 1px solid #29352b;
+  color: #b8ff00;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.admin-sidebar .foot small {
+  color: #849184;
+  font-size: 9px;
+}
+
+main {
+  min-width: 0;
+}
+
+#dashboard section[id],
+#dashboard div[id="inventory"] {
+  scroll-margin-top: 22px;
+}
+
+@media (max-width: 850px) {
+  .shell > .admin-sidebar {
+    position: relative;
+    height: auto;
+    overflow: visible;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid #29352b;
+  }
+
+  .admin-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 8px;
+  }
+
+  .admin-nav .label {
+    grid-column: 1 / -1;
+    margin: 12px 4px 2px;
+  }
+
+  .admin-nav .nav {
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .admin-sidebar .foot {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-nav {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-nav .nav {
+    padding: 9px 8px;
+    font-size: 11px;
+  }
+}
+/* ===== PHOENIX ADMIN SIDEBAR REDESIGN END ===== */

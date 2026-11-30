@@ -273,8 +273,8 @@ productImageFile.addEventListener("change", async () => {
     return;
   }
 
-  if (file.size > 10 * 1024 * 1024) {
-    $("formError").textContent = "Зургийн хэмжээ 10MB-аас бага байх ёстой.";
+  if (file.size > 700 * 1024) {
+    $("formError").textContent = "Зургийн хэмжээ 700KB-аас бага байх ёстой.";
     productImageFile.value = "";
     return;
   }
@@ -567,7 +567,7 @@ async function loadStats() {
 
     const weeklyRevenue = days.reduce((sum, day) => sum + day.total, 0);
 
-    // PHOENIX SMART FORECAST
+    // VELTRIX SMART FORECAST
     const forecastContainer = $("smartForecast");
     const forecastProducts = data.forecastProducts || [];
 
@@ -626,7 +626,7 @@ async function loadStats() {
     }
 
 
-    // PHOENIX TREND ANALYSIS
+    // VELTRIX TREND ANALYSIS
     const trendContainer = $("trendAnalysis");
     const trendProducts = data.forecastProducts || [];
 
@@ -744,7 +744,7 @@ async function loadStats() {
       `;
     }
 
-    // PHOENIX CUSTOMER ANALYTICS
+    // VELTRIX CUSTOMER ANALYTICS
     const customerData = data.customerAnalytics || {};
 
     $("customerTotal").textContent =
@@ -785,7 +785,7 @@ async function loadStats() {
       `
       : '<p class="muted">Одоогоор бүртгэлтэй хэрэглэгчийн дууссан захиалга алга.</p>';
 
-    // PHOENIX SMART BUSINESS INSIGHTS
+    // VELTRIX SMART BUSINESS INSIGHTS
     const insights = [];
     const activeDays = days.filter(day => day.total > 0).length;
     const bestProduct = top[0];
@@ -868,7 +868,7 @@ async function loadStats() {
 
 $("refreshStats")?.addEventListener("click", loadStats);
 
-/* ===== PHOENIX ADMIN LIVE CHAT ===== */
+/* ===== VELTRIX ADMIN LIVE CHAT ===== */
 
 let selectedChatUserId = null;
 let selectedChatUserName = "";
@@ -882,13 +882,13 @@ function notifyNewChatMessage(chat) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
 
   const notification = new Notification(
-    "PHOENIX — Шинэ мессеж",
+    "VELTRIX — Шинэ мессеж",
     {
       body: (chat.userName || "Хэрэглэгч") + ": " +
         (chat.lastMessage || "Шинэ мессеж ирлээ.").slice(0, 110),
       icon: "/logo.svg",
       badge: "/logo.svg",
-      tag: "phoenix-chat-" + chat.userId
+      tag: "veltrix-chat-" + chat.userId
     }
   );
 
@@ -1134,7 +1134,7 @@ if ("Notification" in window && Notification.permission === "granted") {
 $("adminChatForm")?.addEventListener("submit", sendAdminChatMessage);
 
 
-/* ===== PHOENIX BUSINESS CHAT ===== */
+/* ===== VELTRIX BUSINESS CHAT ===== */
 
 function addBusinessChatMessage(sender, message) {
   const container = $("businessChatMessages");
@@ -1145,7 +1145,7 @@ function addBusinessChatMessage(sender, message) {
     (sender === "admin" ? "info" : "success");
 
   const title = document.createElement("strong");
-  title.textContent = sender === "admin" ? "Та" : "PHOENIX Assistant";
+  title.textContent = sender === "admin" ? "Та" : "VELTRIX Assistant";
 
   const content = document.createElement("p");
   content.style.whiteSpace = "pre-wrap";
@@ -1211,7 +1211,58 @@ document.querySelectorAll(".business-question").forEach(button => {
   });
 });
 
-/* ===== PHOENIX BUSINESS CHAT END ===== */
+/* ===== VELTRIX BUSINESS CHAT END ===== */
 
 /* ===== ADMIN LIVE CHAT END ===== */
 
+
+
+/* ===== PHOENIX ADMIN NAVIGATION ===== */
+(() => {
+  const links = [...document.querySelectorAll(".admin-nav .nav[href^='#']")];
+
+  function setActive(link) {
+    links.forEach(item => item.classList.toggle("active", item === link));
+  }
+
+  links.forEach(link => {
+    link.addEventListener("click", () => setActive(link));
+  });
+
+  let ticking = false;
+
+  function updateActiveNavigation() {
+    ticking = false;
+
+    if ($("dashboard")?.hidden) return;
+
+    let current = null;
+    let closestTop = -Infinity;
+
+    links.forEach(link => {
+      const target = document.getElementById(link.getAttribute("href").slice(1));
+      if (!target) return;
+
+      const rect = target.getBoundingClientRect();
+
+      if (rect.top <= 180 && rect.bottom > 100 && rect.top > closestTop) {
+        closestTop = rect.top;
+        current = link;
+      }
+    });
+
+    if (current) setActive(current);
+  }
+
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      window.requestAnimationFrame(updateActiveNavigation);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  window.addEventListener("resize", updateActiveNavigation);
+  window.addEventListener("hashchange", updateActiveNavigation);
+  updateActiveNavigation();
+})();
+/* ===== PHOENIX ADMIN NAVIGATION END ===== */
