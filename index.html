@@ -12,6 +12,20 @@
 
 <body>
 
+<!-- PHOENIX_LOADING_SCREEN -->
+  <div id="phoenixLoading" class="phoenix-loading">
+    <div class="phoenix-loading-content">
+      <img src="/phoenix-mark.png" alt="PHOENIX" class="phoenix-loading-logo">
+      <div class="phoenix-loading-brand">PHOENIX</div>
+      <div class="phoenix-loading-sub">BIKE SERVICE</div>
+      <div class="phoenix-loading-line"><span></span></div>
+      <p id="phoenixLoadingStatus">SYSTEM INITIALIZING...</p>
+      <small>RIDE MORE. WORRY LESS.</small>
+    </div>
+  </div>
+
+
+
   <header>
     <div class="wrap nav">
       <a class="logo phoenix-brand" href="#home">
@@ -322,7 +336,51 @@
   </div>
   <!-- PHOENIX LIVE CHAT END -->
 
-  <script src="script.js"></script>
+  <script>
+// PHOENIX_LOADING_SCREEN
+(() => {
+  const screen = document.getElementById("phoenixLoading");
+  const status = document.getElementById("phoenixLoadingStatus");
+  if (!screen) return;
+
+  let attempts = 0;
+  const started = Date.now();
+
+  async function checkServer() {
+    attempts++;
+
+    if (status) {
+      status.textContent = attempts < 3
+        ? "SYSTEM INITIALIZING..."
+        : "CONNECTING TO PHOENIX SERVER...";
+    }
+
+    try {
+      const response = await fetch("/api/health", {
+        cache: "no-store"
+      });
+
+      if (response.ok) {
+        screen.classList.add("phoenix-loading-hide");
+        setTimeout(() => screen.remove(), 700);
+        return;
+      }
+    } catch (_) {}
+
+    const seconds = Math.floor((Date.now() - started) / 1000);
+
+    if (status) {
+      status.textContent =
+        "SERVER STARTING... " + seconds + "s";
+    }
+
+    setTimeout(checkServer, 4000);
+  }
+
+  checkServer();
+})();
+</script>
+<script src="script.js"></script>
 </body>
 
 </html>
