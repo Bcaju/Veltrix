@@ -10,12 +10,27 @@
 <body>
 <div class="shell">
   <aside class="admin-sidebar">
-    <a class="brand phoenix-admin-brand" href="index.html">
-      <img src="/phoenix-mark.png" alt="PHOENIX logo">
-      <span>PHOENIX<small>ADMIN PANEL</small></span>
-    </a>
+    <div class="admin-sidebar-top">
+      <a class="brand phoenix-admin-brand" href="index.html">
+        <img src="/phoenix-mark.png" alt="PHOENIX logo">
+        <span>PHOENIX<small>ADMIN PANEL</small></span>
+      </a>
 
-    <nav class="admin-nav">
+      <button
+        type="button"
+        class="admin-menu-toggle"
+        id="adminMenuToggle"
+        aria-label="Цэс нээх"
+        aria-controls="adminNavigation"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <nav class="admin-nav" id="adminNavigation">
       <p class="label">ЕРӨНХИЙ</p>
       <a class="nav active" href="#dashboard">▦ Хянах самбар</a>
 

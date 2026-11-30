@@ -1266,3 +1266,38 @@ document.querySelectorAll(".business-question").forEach(button => {
   updateActiveNavigation();
 })();
 /* ===== PHOENIX ADMIN NAVIGATION END ===== */
+
+
+/* ===== PHOENIX HAMBURGER MENU CONTROL ===== */
+(() => {
+  const sidebar = document.querySelector(".admin-sidebar");
+  const toggle = $("adminMenuToggle");
+  const navigation = $("adminNavigation");
+
+  if (!sidebar || !toggle || !navigation) return;
+
+  function closeMenu() {
+    sidebar.classList.remove("menu-open");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Цэс нээх");
+  }
+
+  toggle.addEventListener("click", () => {
+    const isOpen = sidebar.classList.toggle("menu-open");
+    toggle.setAttribute("aria-expanded", String(isOpen));
+    toggle.setAttribute("aria-label", isOpen ? "Цэс хаах" : "Цэс нээх");
+  });
+
+  navigation.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", closeMenu);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeMenu();
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 850) closeMenu();
+  });
+})();
+/* ===== PHOENIX HAMBURGER MENU END ===== */
