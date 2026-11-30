@@ -1400,3 +1400,108 @@ main {
   }
 }
 /* ===== PHOENIX ADMIN SIDEBAR REDESIGN END ===== */
+
+
+/* ===== PHOENIX MOBILE HAMBURGER MENU ===== */
+.admin-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-menu-toggle {
+  display: none;
+  width: 44px;
+  height: 42px;
+  padding: 10px;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #344331;
+  border-radius: 10px;
+  background: #111713;
+  cursor: pointer;
+}
+
+.admin-menu-toggle span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 5px;
+  background: #b8ff00;
+  transition: transform .2s, opacity .2s;
+}
+
+.admin-sidebar.menu-open .admin-menu-toggle span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.admin-sidebar.menu-open .admin-menu-toggle span:nth-child(2) {
+  opacity: 0;
+}
+
+.admin-sidebar.menu-open .admin-menu-toggle span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (max-width: 850px) {
+  .shell > .admin-sidebar {
+    position: relative;
+    z-index: 100;
+    padding: 13px 16px;
+    overflow: visible;
+    gap: 0;
+  }
+
+  .admin-sidebar-top {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .admin-menu-toggle {
+    display: flex;
+  }
+
+  .admin-nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 0;
+    right: 0;
+    z-index: 101;
+    grid-template-columns: 1fr;
+    gap: 5px;
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+    margin: 0;
+    padding: 12px 16px 16px;
+    background: #090d0a;
+    border: 1px solid #29352b;
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 16px 30px rgba(0,0,0,.45);
+  }
+
+  .admin-sidebar.menu-open .admin-nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .admin-nav .label {
+    margin: 12px 8px 4px;
+  }
+
+  .admin-nav .nav {
+    width: 100%;
+    min-height: 42px;
+    font-size: 13px;
+  }
+
+  .admin-sidebar .foot {
+    display: none;
+  }
+}
+/* ===== PHOENIX MOBILE HAMBURGER MENU END ===== */
