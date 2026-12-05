@@ -64,21 +64,91 @@ const orderStatuses = [
   "Цуцалсан"
 ];
 
+let orderCurrentPage = 1;
+const ORDER_PAGE_SIZE = 10;
+
+
+function getFilteredOrders(allOrders) {
+  const query = ($("orderSearch")?.value || "").trim().toLowerCase();
+  const statusFilter = $("orderStatusFilter")?.value || "";
+  const deliveryFilter = $("orderDeliveryFilter")?.value || "";
+  const dateFrom = $("orderDateFrom")?.value || "";
+  const dateTo = $("orderDateTo")?.value || "";
+
+  function localDateString(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  return allOrders.filter(order => {
+    const searchable = [
+      order.orderNumber,
+      order.customerName,
+      order.phone
+    ].join(" ").toLowerCase();
+
+    const orderDate = localDateString(order.createdAt);
+
+    return (!query || searchable.includes(query)) &&
+      (!statusFilter || order.status === statusFilter) &&
+      (!deliveryFilter || order.deliveryType === deliveryFilter) &&
+      (!dateFrom || (orderDate && orderDate >= dateFrom)) &&
+      (!dateTo || (orderDate && orderDate <= dateTo));
+  });
+}
+
 async function loadOrders() {
   const rows = $("orderRows");
   const message = $("ordersMessage");
   if (!rows || !message) return;
 
   try {
-    const orders = await api("/api/admin/orders");
-    message.textContent = `${orders.length} захиалга бүртгэлтэй байна.`;
+    const allOrders = await api("/api/admin/orders");
+    const orders = getFilteredOrders(allOrders);
+    // Бүх захиалгын статистик (хайлтын шүүлтүүрээс хамаарахгүй)
+    const activeOrders = allOrders.filter(order => order.status !== "Цуцалсан");
+    const totalRevenue = activeOrders.reduce(
+      (sum, order) => sum + (Number(order.total) || 0), 0
+    );
+    const completedCount = allOrders.filter(
+      order => order.status === "Дууссан"
+    ).length;
+    const cancelledCount = allOrders.filter(
+      order => order.status === "Цуцалсан"
+    ).length;
+
+    $("orderStatTotal").textContent =
+      allOrders.length.toLocaleString("mn-MN");
+    $("orderStatRevenue").textContent =
+      totalRevenue.toLocaleString("mn-MN") + " ₮";
+    $("orderStatCompleted").textContent =
+      completedCount.toLocaleString("mn-MN");
+    $("orderStatCancelled").textContent =
+      cancelledCount.toLocaleString("mn-MN");
+
+    // Хуудаслалт нь хайлт болон шүүлтүүрийн дараах үр дүнд ажиллана
+    const totalPages = Math.max(1, Math.ceil(orders.length / ORDER_PAGE_SIZE));
+    orderCurrentPage = Math.min(orderCurrentPage, totalPages);
+
+    const startIndex = (orderCurrentPage - 1) * ORDER_PAGE_SIZE;
+    const endIndex = Math.min(startIndex + ORDER_PAGE_SIZE, orders.length);
+    const visibleOrders = orders.slice(startIndex, endIndex);
+
+    message.textContent = orders.length
+      ? `${orders.length} захиалга олдлоо. ${startIndex + 1}–${endIndex} харуулж байна.`
+      : "Шүүлтүүрт тохирох захиалга олдсонгүй.";
 
     if (!orders.length) {
-      rows.innerHTML = '<tr><td colspan="7">Одоогоор захиалга алга.</td></tr>';
+      rows.innerHTML = '<tr><td colspan="7">Захиалга олдсонгүй.</td></tr>';
+      $("orderPagination").innerHTML = "";
       return;
     }
 
-    rows.innerHTML = orders.map(order => {
+    rows.innerHTML = visibleOrders.map(order => {
       const items = (order.items || []).map((item, index) => `
         <div class="order-item-cost">
           <strong>${esc(item.name)} × ${Number(item.quantity)}</strong>
@@ -112,7 +182,27 @@ async function loadOrders() {
 
       return `
         <tr>
-          <td><strong>${esc(order.orderNumber)}</strong><br><small>${esc(date)}</small></td>
+          <td>
+            <strong>${esc(order.orderNumber)}</strong><br>
+            <small>${esc(date)}</small>
+            <details class="order-detail">
+              <summary>Дэлгэрэнгүй</summary>
+              <div class="order-detail-content">
+                <p><strong>Тайлбар:</strong> ${esc(order.note || "Байхгүй")}</p>
+                <p><strong>Хаяг:</strong> ${esc(order.address || "Хаяггүй")}</p>
+                <p><strong>Барааны үлдэгдэл:</strong> ${order.stockDeducted ? "Хасагдсан" : "Хасаагүй"}</p>
+                <strong>Төлөвийн түүх</strong>
+                <ol>
+                  ${(order.statusHistory || []).map(entry => `
+                    <li>
+                      ${esc(entry.status)}
+                      <small>${entry.changedAt ? esc(new Date(entry.changedAt).toLocaleString("mn-MN")) : ""}</small>
+                    </li>
+                  `).join("") || "<li>Түүх байхгүй</li>"}
+                </ol>
+              </div>
+            </details>
+          </td>
           <td>${esc(order.customerName)}<br>${esc(order.phone)}</td>
           <td>${order.deliveryType === "delivery" ? "Хүргэлт" : "Өөрөө авах"}<br><small>${esc(order.address || "Хаяггүй")}</small></td>
           <td>${items}</td>
@@ -126,6 +216,24 @@ async function loadOrders() {
         </tr>
       `;
     }).join("");
+
+    const pagination = $("orderPagination");
+    if (pagination) {
+      pagination.innerHTML = `
+        <span class="order-page-info">
+          ${startIndex + 1}–${endIndex} / ${orders.length}
+        </span>
+        <div class="order-page-buttons">
+          <button type="button" data-order-page="${orderCurrentPage - 1}"
+            ${orderCurrentPage <= 1 ? "disabled" : ""}>← Өмнөх</button>
+          <span class="order-page-number">
+            ${orderCurrentPage} / ${totalPages}
+          </span>
+          <button type="button" data-order-page="${orderCurrentPage + 1}"
+            ${orderCurrentPage >= totalPages ? "disabled" : ""}>Дараах →</button>
+        </div>
+      `;
+    }
   } catch (error) {
     message.textContent = "Захиалга ачаалж чадсангүй: " + error.message;
   }
@@ -192,7 +300,118 @@ $("orderRows")?.addEventListener("click", async event => {
   }
 });
 
-$("refreshOrders")?.addEventListener("click", loadOrders);
+function resetOrderPageAndLoad() {
+  orderCurrentPage = 1;
+  loadOrders();
+}
+
+$("orderSearch")?.addEventListener("change", resetOrderPageAndLoad);
+$("orderStatusFilter")?.addEventListener("change", resetOrderPageAndLoad);
+$("orderDeliveryFilter")?.addEventListener("change", resetOrderPageAndLoad);
+$("orderDateFrom")?.addEventListener("change", resetOrderPageAndLoad);
+$("orderDateTo")?.addEventListener("change", resetOrderPageAndLoad);
+
+$("orderPagination")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-order-page]");
+  if (!button || button.disabled) return;
+
+  const nextPage = Number(button.dataset.orderPage);
+  if (!Number.isInteger(nextPage) || nextPage < 1) return;
+
+  orderCurrentPage = nextPage;
+  loadOrders();
+});
+
+function csvSafe(value) {
+  let text = String(value ?? "");
+  if (/^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+$("exportOrdersCSV")?.addEventListener("click", async () => {
+  const button = $("exportOrdersCSV");
+  const message = $("ordersMessage");
+  button.disabled = true;
+
+  try {
+    const allOrders = await api("/api/admin/orders");
+    const orders = getFilteredOrders(allOrders);
+
+    if (!orders.length) {
+      message.textContent = "Экспортлох захиалга олдсонгүй.";
+      return;
+    }
+
+    const headers = [
+      "Захиалгын дугаар",
+      "Огноо",
+      "Хэрэглэгч",
+      "Утас",
+      "Авах төрөл",
+      "Хаяг",
+      "Бараанууд",
+      "Нийт дүн",
+      "Төлбөрийн хэлбэр",
+      "Төлөв",
+      "Тайлбар",
+      "Нөөц хассан"
+    ];
+
+    const rows = orders.map(order => {
+      const items = (order.items || []).map(item =>
+        `${item.name || ""} x ${Number(item.quantity) || 0}`
+      ).join("; ");
+
+      const date = order.createdAt
+        ? new Date(order.createdAt).toLocaleString("mn-MN")
+        : "";
+
+      return [
+        order.orderNumber,
+        date,
+        order.customerName,
+        order.phone,
+        order.deliveryType === "delivery" ? "Хүргэлт" : "Өөрөө авах",
+        order.address,
+        items,
+        Number(order.total) || 0,
+        order.paymentMethod === "cash" ? "Бэлэн мөнгө" : "Шилжүүлэг",
+        order.status,
+        order.note,
+        order.stockDeducted ? "Тийм" : "Үгүй"
+      ];
+    });
+
+    const csv = "\uFEFF" + [
+      headers.map(csvSafe).join(","),
+      ...rows.map(row => row.map(csvSafe).join(","))
+    ].join("\r\n");
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `phoenix-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+
+    message.textContent = `${orders.length} захиалгыг CSV файл болгон татлаа.`;
+  } catch (error) {
+    message.textContent = "CSV экспорт амжилтгүй: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("refreshOrders")?.addEventListener("click", () => {
+  orderCurrentPage = 1;
+  loadOrders();
+});
 
 async function loadProducts() {
   try {
@@ -1301,3 +1520,37 @@ document.querySelectorAll(".business-question").forEach(button => {
   });
 })();
 /* ===== PHOENIX HAMBURGER MENU END ===== */
+
+/* ===== PHOENIX COLLAPSIBLE ADMIN NAVIGATION ===== */
+(() => {
+  const navigation = document.getElementById("adminNavigation");
+  if (!navigation) return;
+
+  const toggles = [...navigation.querySelectorAll(".nav-group-toggle")];
+
+  toggles.forEach(toggle => {
+    toggle.addEventListener("click", () => {
+      const panelId = toggle.getAttribute("aria-controls");
+      const panel = document.getElementById(panelId);
+
+      if (!panel) return;
+
+      const shouldOpen = toggle.getAttribute("aria-expanded") !== "true";
+
+      toggles.forEach(otherToggle => {
+        const otherPanel = document.getElementById(
+          otherToggle.getAttribute("aria-controls")
+        );
+
+        otherToggle.setAttribute("aria-expanded", "false");
+        if (otherPanel) otherPanel.hidden = true;
+      });
+
+      if (shouldOpen) {
+        toggle.setAttribute("aria-expanded", "true");
+        panel.hidden = false;
+      }
+    });
+  });
+})();
+/* ===== PHOENIX COLLAPSIBLE ADMIN NAVIGATION END ===== */
