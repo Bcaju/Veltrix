@@ -31,27 +31,69 @@
     </div>
 
     <nav class="admin-nav" id="adminNavigation">
-      <p class="label">ЕРӨНХИЙ</p>
-      <a class="nav active" href="#dashboard">▦ Хянах самбар</a>
 
-      <p class="label">УДИРДЛАГА</p>
-      <a class="nav" href="#orders">▤ Захиалгууд</a>
-      <a class="nav" href="#products">▣ Барааны бүртгэл</a>
-      <a class="nav" href="#inventory">▥ Барааны нөөц</a>
-      <a class="nav" href="#customerAnalyticsSection">♙ Хэрэглэгчид</a>
+      <div class="nav-group">
+        <button class="nav-group-toggle" type="button"
+          aria-expanded="true" aria-controls="navOverview">
+          <span>OVERVIEW</span><span class="nav-chevron">⌄</span>
+        </button>
+        <div class="nav-group-links" id="navOverview">
+          <a class="nav active" href="#dashboard">▦ Хянах самбар</a>
+        </div>
+      </div>
 
-      <p class="label">AI INTELLIGENCE</p>
-      <a class="nav" href="#salesStats">▧ Борлуулалтын тайлан</a>
-      <a class="nav" href="#aiBusinessInsights">✦ AI Insights</a>
-      <a class="nav" href="#smartForecastSection">◷ Smart Forecast</a>
-      <a class="nav" href="#trendAnalysisSection">↗ Trend Analysis</a>
+      <div class="nav-group">
+        <button class="nav-group-toggle" type="button"
+          aria-expanded="true" aria-controls="navStore">
+          <span>STORE MANAGEMENT</span><span class="nav-chevron">⌄</span>
+        </button>
+        <div class="nav-group-links" id="navStore">
+          <a class="nav" href="#orders">▤ Захиалгууд</a>
+          <a class="nav" href="#products">▣ Барааны бүртгэл</a>
+          <a class="nav" href="#inventory">▥ Барааны нөөц</a>
+        </div>
+      </div>
 
-      <p class="label">ХАРИЛЦАА</p>
-      <a class="nav" href="#aiBusinessChat">✧ AI Business Chat</a>
-      <a class="nav" href="#adminChat">▣ Хэрэглэгчийн чат</a>
+      <div class="nav-group">
+        <button class="nav-group-toggle" type="button"
+          aria-expanded="false" aria-controls="navAnalytics">
+          <span>BUSINESS ANALYTICS</span><span class="nav-chevron">⌄</span>
+        </button>
+        <div class="nav-group-links" id="navAnalytics" hidden>
+          <a class="nav" href="#salesStats">▧ Борлуулалтын тайлан</a>
+          <a class="nav" href="#customerAnalyticsSection">♙ Хэрэглэгчид</a>
+          <a class="nav" href="#smartForecastSection">◷ Smart Forecast</a>
+          <a class="nav" href="#trendAnalysisSection">↗ Trend Analysis</a>
+        </div>
+      </div>
 
-      <p class="label">БУСАД</p>
-      <a class="nav" href="index.html">↗ Вебсайт руу буцах</a>
+      <div class="nav-group">
+        <button class="nav-group-toggle" type="button"
+          aria-expanded="false" aria-controls="navAI">
+          <span>AI TOOLS</span><span class="nav-chevron">⌄</span>
+        </button>
+        <div class="nav-group-links" id="navAI" hidden>
+          <a class="nav" href="#aiBusinessInsights">✦ AI Insights</a>
+          <a class="nav" href="#aiBusinessChat">✧ AI Business Chat</a>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-group-toggle" type="button"
+          aria-expanded="false" aria-controls="navCommunication">
+          <span>COMMUNICATION</span><span class="nav-chevron">⌄</span>
+        </button>
+        <div class="nav-group-links" id="navCommunication" hidden>
+          <a class="nav" href="#adminChat">▣ Хэрэглэгчийн чат</a>
+        </div>
+      </div>
+
+      <div class="nav-group nav-website">
+        <a class="nav-website-link" href="index.html">
+          ↗ Вебсайт руу буцах
+        </a>
+      </div>
+
     </nav>
 
     <div class="foot">PHOENIX BIKE SERVICE<br><small>ADMINISTRATION SYSTEM</small></div>
@@ -346,6 +388,59 @@
           </div>
           <button id="refreshOrders" type="button">↻ Шинэчлэх</button>
         </div>
+        <div class="order-stats" id="orderStats">
+          <article class="order-stat-card">
+            <span>НИЙТ ЗАХИАЛГА</span>
+            <strong id="orderStatTotal">0</strong>
+          </article>
+          <article class="order-stat-card">
+            <span>ЗАХИАЛГЫН ДҮН</span>
+            <strong id="orderStatRevenue">0 ₮</strong>
+          </article>
+          <article class="order-stat-card">
+            <span>ДУУССАН</span>
+            <strong id="orderStatCompleted">0</strong>
+          </article>
+          <article class="order-stat-card">
+            <span>ЦУЦАЛСАН</span>
+            <strong id="orderStatCancelled">0</strong>
+          </article>
+        </div>
+        <p class="order-stats-note">Статистик нь бүх захиалгыг хамарна.</p>
+
+        <div class="order-toolbar">
+          <input
+            type="search"
+            id="orderSearch"
+            placeholder="Захиалгын дугаар, нэр, утас хайх..."
+            aria-label="Захиалга хайх"
+          >
+          <select id="orderStatusFilter" aria-label="Төлөвөөр шүүх">
+            <option value="">Бүх төлөв</option>
+            <option value="Шинэ">Шинэ</option>
+            <option value="Баталгаажсан">Баталгаажсан</option>
+            <option value="Бэлтгэж байна">Бэлтгэж байна</option>
+            <option value="Хүргэлтэд гарсан">Хүргэлтэд гарсан</option>
+            <option value="Дууссан">Дууссан</option>
+            <option value="Цуцалсан">Цуцалсан</option>
+          </select>
+          <select id="orderDeliveryFilter" aria-label="Авах төрлөөр шүүх">
+            <option value="">Бүх авах төрөл</option>
+            <option value="delivery">Хүргэлт</option>
+            <option value="pickup">Өөрөө авах</option>
+          </select>
+        </div>
+        <div class="order-date-toolbar">
+          <label>
+            Эхлэх огноо
+            <input type="date" id="orderDateFrom">
+          </label>
+          <label>
+            Дуусах огноо
+            <input type="date" id="orderDateTo">
+          </label>
+          <button type="button" id="exportOrdersCSV">↓ CSV татах</button>
+        </div>
         <p id="ordersMessage" class="muted">Захиалгуудыг ачаалж байна...</p>
         <div class="tablewrap">
           <table>
@@ -365,6 +460,7 @@
             </tbody>
           </table>
         </div>
+        <div id="orderPagination" class="order-pagination"></div>
       </section>
     </section>
   </main>

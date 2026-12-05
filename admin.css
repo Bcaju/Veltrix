@@ -1505,3 +1505,526 @@ main {
   }
 }
 /* ===== PHOENIX MOBILE HAMBURGER MENU END ===== */
+
+/* ===== PHOENIX ADMIN NAVIGATION 2.0 ===== */
+
+.admin-nav .nav-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 3px;
+}
+
+.admin-nav .nav-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #849184;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-align: left;
+}
+
+.admin-nav .nav-group-toggle:hover,
+.admin-nav .nav-group-toggle[aria-expanded="true"] {
+  color: var(--lime);
+  background: #111a12;
+  border-color: #263526;
+}
+
+.nav-chevron {
+  font-size: 17px;
+  transition: transform .2s ease;
+}
+
+.nav-group-toggle[aria-expanded="true"] .nav-chevron {
+  transform: rotate(180deg);
+}
+
+.admin-nav .nav-group-links {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-left: 7px;
+}
+
+.admin-nav .nav-group-links[hidden] {
+  display: none !important;
+}
+
+.admin-nav .nav-group-links .nav {
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid transparent;
+  font-size: 12px;
+}
+
+.admin-nav .nav-group-links .nav.active {
+  border-left-color: var(--lime);
+  background: #1b281b;
+  color: var(--lime);
+}
+
+.admin-nav .nav-website {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-nav .nav-website-link {
+  display: block;
+  padding: 12px;
+  border-radius: 8px;
+  color: #bdc8bc;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-nav .nav-website-link:hover {
+  background: #1b281b;
+  color: var(--lime);
+}
+
+@media (max-width: 850px) {
+  .admin-nav .nav-group-toggle {
+    min-height: 40px;
+    margin-top: 5px;
+  }
+
+  .admin-nav .nav-group-links {
+    padding-left: 8px;
+  }
+
+  .admin-nav .nav-group-links .nav {
+    min-height: 42px;
+  }
+}
+
+/* ===== PHOENIX ADMIN NAVIGATION 2.0 END ===== */
+
+/* ===== PHOENIX DASHBOARD 2.0 ===== */
+
+#salesStats {
+  padding: 26px;
+  border-color: rgba(186, 255, 0, .16);
+  background:
+    radial-gradient(ellipse at top right, rgba(186,255,0,.045), transparent 42%),
+    var(--panel);
+}
+
+#salesStats > .panelhead {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+#salesStats > .panelhead h2 {
+  margin: 5px 0 0;
+  font-size: 25px;
+}
+
+#salesStats #refreshStats {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid rgba(186,255,0,.35);
+  border-radius: 9px;
+  background: rgba(186,255,0,.08);
+  color: var(--lime);
+  font-weight: 700;
+}
+
+#salesStats #refreshStats:hover {
+  background: rgba(186,255,0,.16);
+}
+
+#salesStats .stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 14px;
+}
+
+#salesStats .stat {
+  position: relative;
+  min-width: 0;
+  padding: 20px;
+  overflow: hidden;
+  border-color: rgba(186,255,0,.12);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #172019, #101612);
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+#salesStats .stat:hover {
+  transform: translateY(-3px);
+  border-color: rgba(186,255,0,.4);
+}
+
+#salesStats .stat small {
+  display: block;
+  min-height: 28px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .7px;
+  line-height: 1.5;
+}
+
+#salesStats .stat strong {
+  margin-top: 9px;
+  font-size: clamp(23px, 2.2vw, 32px);
+  overflow-wrap: anywhere;
+}
+
+#salesStats #profitCoverage {
+  padding: 12px 15px;
+  border: 1px solid rgba(186,255,0,.1);
+  border-radius: 9px;
+  background: rgba(186,255,0,.035);
+  line-height: 1.6;
+}
+
+#salesStats > .formgrid {
+  gap: 16px;
+  margin-top: 22px !important;
+}
+
+#salesStats > .formgrid > div {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(255,255,255,.018);
+}
+
+#salesStats > .formgrid h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+#salesStats .sales-chart {
+  min-height: 220px;
+  border-radius: 9px;
+  background: rgba(0,0,0,.12);
+}
+
+#salesStats .top-products-list {
+  gap: 10px;
+}
+
+#salesStats .top-product-item {
+  border-color: rgba(186,255,0,.1);
+  border-radius: 10px;
+  background: rgba(255,255,255,.025);
+}
+
+#salesStats .low-stock-section {
+  margin-top: 20px;
+  border-color: rgba(255,170,50,.22);
+  border-radius: 13px;
+  background: rgba(255,170,50,.045);
+}
+
+#salesStats .low-stock-section h3 {
+  font-size: 16px;
+}
+
+#salesStats .low-stock-count {
+  color: #ffbd59;
+}
+
+#salesStats .ai-insights-section {
+  margin-top: 18px;
+  border-color: rgba(186,255,0,.13);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(186,255,0,.035), rgba(255,255,255,.012));
+}
+
+#salesStats .ai-insights-section .panelhead {
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(186,255,0,.1);
+}
+
+#salesStats .ai-insights-section .panelhead h3 {
+  margin: 4px 0 0;
+  font-size: 17px;
+}
+
+#salesStats .ai-insights-section .live {
+  font-size: 10px;
+  letter-spacing: .7px;
+}
+
+@media (max-width: 850px) {
+  #salesStats {
+    padding: 18px;
+  }
+
+  #salesStats .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #salesStats {
+    padding: 13px;
+  }
+
+  #salesStats .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  #salesStats .stat {
+    padding: 13px 11px;
+  }
+
+  #salesStats .stat small {
+    font-size: 9px;
+  }
+
+  #salesStats .stat strong {
+    font-size: 21px;
+  }
+
+  #salesStats > .formgrid > div {
+    padding: 12px;
+  }
+
+  #salesStats .ai-insights-section {
+    padding: 14px;
+  }
+
+  #salesStats > .panelhead h2 {
+    font-size: 21px;
+  }
+}
+
+/* ===== PHOENIX DASHBOARD 2.0 END ===== */
+
+
+/* ===== PHOENIX ORDER MANAGEMENT 2.0 ===== */
+#orders .order-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) repeat(2, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+
+#orders .order-toolbar input,
+#orders .order-toolbar select {
+  margin: 0;
+  min-width: 0;
+}
+
+#orders .order-detail {
+  margin-top: 9px;
+  max-width: 240px;
+}
+
+#orders .order-detail summary {
+  color: var(--lime);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#orders .order-detail-content {
+  margin-top: 9px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255,255,255,.025);
+  overflow-wrap: anywhere;
+}
+
+#orders .order-detail-content p {
+  margin: 5px 0;
+  line-height: 1.5;
+}
+
+#orders .order-detail-content ol {
+  padding-left: 18px;
+  margin-bottom: 0;
+}
+
+#orders .order-detail-content li {
+  margin: 7px 0;
+}
+
+#orders .order-detail-content small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+@media (max-width: 650px) {
+  #orders .order-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  #orders .order-detail {
+    max-width: 190px;
+  }
+}
+/* ===== PHOENIX ORDER MANAGEMENT 2.0 END ===== */\n\n
+/* ===== PHOENIX ORDER MANAGEMENT 3.0 ===== */
+#orders .order-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+
+#orders .order-stat-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255,255,255,.025);
+}
+
+#orders .order-stat-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .7px;
+}
+
+#orders .order-stat-card strong {
+  display: block;
+  margin-top: 9px;
+  color: var(--lime);
+  font-size: clamp(17px, 2vw, 24px);
+  overflow-wrap: anywhere;
+}
+
+#orders .order-stats-note {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+#orders .order-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 2px 4px;
+}
+
+#orders .order-page-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#orders .order-page-buttons button {
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255,255,255,.04);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#orders .order-page-buttons button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+#orders .order-page-info,
+#orders .order-page-number {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  #orders .order-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #orders .order-stat-card {
+    padding: 12px;
+  }
+
+  #orders .order-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #orders .order-page-buttons {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+/* ===== PHOENIX ORDER MANAGEMENT 3.0 END ===== */\n\n
+/* ===== PHOENIX ORDER MANAGEMENT 4.0 ===== */
+#orders .order-date-toolbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  margin: 12px 0 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255,255,255,.02);
+}
+
+#orders .order-date-toolbar label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#orders .order-date-toolbar input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+#orders #exportOrdersCSV {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid var(--lime);
+  border-radius: 9px;
+  background: rgba(186,255,0,.08);
+  color: var(--lime);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#orders #exportOrdersCSV:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+@media (max-width: 650px) {
+  #orders .order-date-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  #orders #exportOrdersCSV {
+    width: 100%;
+  }
+}
+/* ===== PHOENIX ORDER MANAGEMENT 4.0 END ===== */
+
+
+
