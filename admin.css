@@ -5,7 +5,7 @@
   --panel: #111713;
   --panel2: #171f19;
   --line: #29352b;
-  --lime: #baff00;
+  --lime: #ff6b35;
   --text: #f1f5ef;
   --muted: #8b978b;
   --red: #ff6565;
@@ -74,7 +74,7 @@ aside .label { margin-top: 48px; }
 }
 
 .nav:hover, .nav.active {
-  background: #1b281b;
+  background: #352019;
   color: var(--lime);
 }
 
@@ -1571,7 +1571,7 @@ main {
 
 .admin-nav .nav-group-links .nav.active {
   border-left-color: var(--lime);
-  background: #1b281b;
+  background: #352019;
   color: var(--lime);
 }
 
@@ -1592,7 +1592,7 @@ main {
 }
 
 .admin-nav .nav-website-link:hover {
-  background: #1b281b;
+  background: #352019;
   color: var(--lime);
 }
 
