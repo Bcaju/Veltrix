@@ -1538,7 +1538,7 @@ section {
 
 .phoenix-brand-text small {
     display: block;
-    color: #B8FF00;
+    color: #ff6b35;
     font-size: 8px;
     font-weight: 700;
     font-style: normal;
@@ -1644,7 +1644,7 @@ section {
 }
 
 .phoenix-loading-sub {
-    color: #B8FF00;
+    color: #ff6b35;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 6px;
@@ -1664,13 +1664,13 @@ section {
     display: block;
     width: 40%;
     height: 100%;
-    background: #B8FF00;
-    box-shadow: 0 0 15px #B8FF00;
+    background: #ff6b35;
+    box-shadow: 0 0 15px #ff6b35;
     animation: phoenixLoadBar 1.4s infinite ease-in-out;
 }
 
 #phoenixLoadingStatus {
-    color: #B8FF00;
+    color: #ff6b35;
     font-family: monospace;
     font-size: 12px;
     letter-spacing: 2px;
@@ -1684,8 +1684,8 @@ section {
 }
 
 @keyframes phoenixLoadPulse {
-    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px #B8FF0030); }
-    50% { transform: scale(1.06); filter: drop-shadow(0 0 20px #B8FF0080); }
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px #ff6b3530); }
+    50% { transform: scale(1.06); filter: drop-shadow(0 0 20px #ff6b3580); }
 }
 
 @keyframes phoenixLoadBar {
@@ -1696,4 +1696,86 @@ section {
 @keyframes phoenixLoadFade {
     from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+
+/* PHOENIX HUB — accessibility and responsive finishing */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #ff6b35;
+  outline-offset: 3px;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+@media (max-width: 650px) {
+  .nav {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .phoenix-brand-text {
+    font-size: clamp(17px, 5vw, 20px);
+  }
+
+  .phoenix-brand-text small {
+    font-size: 7px;
+    letter-spacing: 2px;
+  }
+
+  .auth-actions {
+    flex-shrink: 0;
+  }
+
+  .hero-copy p {
+    max-width: 34rem;
+    line-height: 1.65;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .actions .btn {
+    flex: 1 1 145px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .cart-panel {
+    padding: 16px;
+  }
+
+  .cart-item {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .cart-actions {
+    margin-left: auto;
+  }
+
+  .contact-panel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
