@@ -1617,9 +1617,9 @@ main {
 
 #salesStats {
   padding: 26px;
-  border-color: rgba(186, 255, 0, .16);
+  border-color: rgba(255,107,53,.16);
   background:
-    radial-gradient(ellipse at top right, rgba(186,255,0,.045), transparent 42%),
+    radial-gradient(ellipse at top right, rgba(255,107,53,.045), transparent 42%),
     var(--panel);
 }
 
@@ -1636,15 +1636,15 @@ main {
 #salesStats #refreshStats {
   min-height: 40px;
   padding: 9px 16px;
-  border: 1px solid rgba(186,255,0,.35);
+  border: 1px solid rgba(255,107,53,.35);
   border-radius: 9px;
-  background: rgba(186,255,0,.08);
+  background: rgba(255,107,53,.08);
   color: var(--lime);
   font-weight: 700;
 }
 
 #salesStats #refreshStats:hover {
-  background: rgba(186,255,0,.16);
+  background: rgba(255,107,53,.16);
 }
 
 #salesStats .stats {
@@ -1658,7 +1658,7 @@ main {
   min-width: 0;
   padding: 20px;
   overflow: hidden;
-  border-color: rgba(186,255,0,.12);
+  border-color: rgba(255,107,53,.12);
   border-radius: 13px;
   background: linear-gradient(145deg, #172019, #101612);
   transition: transform .2s ease, border-color .2s ease;
@@ -1666,7 +1666,7 @@ main {
 
 #salesStats .stat:hover {
   transform: translateY(-3px);
-  border-color: rgba(186,255,0,.4);
+  border-color: rgba(255,107,53,.4);
 }
 
 #salesStats .stat small {
@@ -1687,9 +1687,9 @@ main {
 
 #salesStats #profitCoverage {
   padding: 12px 15px;
-  border: 1px solid rgba(186,255,0,.1);
+  border: 1px solid rgba(255,107,53,.1);
   border-radius: 9px;
-  background: rgba(186,255,0,.035);
+  background: rgba(255,107,53,.035);
   line-height: 1.6;
 }
 
@@ -1722,7 +1722,7 @@ main {
 }
 
 #salesStats .top-product-item {
-  border-color: rgba(186,255,0,.1);
+  border-color: rgba(255,107,53,.1);
   border-radius: 10px;
   background: rgba(255,255,255,.025);
 }
@@ -1744,14 +1744,14 @@ main {
 
 #salesStats .ai-insights-section {
   margin-top: 18px;
-  border-color: rgba(186,255,0,.13);
+  border-color: rgba(255,107,53,.13);
   border-radius: 13px;
-  background: linear-gradient(145deg, rgba(186,255,0,.035), rgba(255,255,255,.012));
+  background: linear-gradient(145deg, rgba(255,107,53,.035), rgba(255,255,255,.012));
 }
 
 #salesStats .ai-insights-section .panelhead {
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(186,255,0,.1);
+  border-bottom: 1px solid rgba(255,107,53,.1);
 }
 
 #salesStats .ai-insights-section .panelhead h3 {
@@ -1876,7 +1876,9 @@ main {
     max-width: 190px;
   }
 }
-/* ===== PHOENIX ORDER MANAGEMENT 2.0 END ===== */\n\n
+/* ===== PHOENIX ORDER MANAGEMENT 2.0 END ===== */
+
+
 /* ===== PHOENIX ORDER MANAGEMENT 3.0 ===== */
 #orders .order-stats {
   display: grid;
@@ -1971,7 +1973,9 @@ main {
     justify-content: space-between;
   }
 }
-/* ===== PHOENIX ORDER MANAGEMENT 3.0 END ===== */\n\n
+/* ===== PHOENIX ORDER MANAGEMENT 3.0 END ===== */
+
+
 /* ===== PHOENIX ORDER MANAGEMENT 4.0 ===== */
 #orders .order-date-toolbar {
   display: grid;
@@ -2004,7 +2008,7 @@ main {
   padding: 9px 16px;
   border: 1px solid var(--lime);
   border-radius: 9px;
-  background: rgba(186,255,0,.08);
+  background: rgba(255,107,53,.08);
   color: var(--lime);
   font-weight: 700;
   cursor: pointer;
