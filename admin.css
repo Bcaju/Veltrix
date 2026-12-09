@@ -2440,3 +2440,258 @@ button:hover {
     transform: none;
   }
 }
+
+/* PHOENIX HUB — order desk refinement */
+#orders {
+  scroll-margin-top: 22px;
+}
+
+#orders > .panelhead {
+  align-items: center;
+  gap: 14px;
+}
+
+#orders .order-stats {
+  gap: 10px;
+}
+
+#orders .order-stat-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 100% 0, #ff6b3518, transparent 48%),
+    linear-gradient(145deg, #171f19, #101611);
+  border-color: #ffffff12;
+  box-shadow: 0 10px 24px #00000018;
+}
+
+#orders .order-stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #ff9a76, #ff6b35);
+  opacity: .85;
+}
+
+#orders .order-stat-card strong {
+  color: #ff9a76;
+  font-variant-numeric: tabular-nums;
+}
+
+#orders .order-stats-note,
+#orders #ordersMessage {
+  line-height: 1.6;
+}
+
+#orders .order-toolbar,
+#orders .order-date-toolbar {
+  gap: 10px;
+}
+
+#orders .order-toolbar input,
+#orders .order-toolbar select,
+#orders .order-date-toolbar input {
+  min-height: 43px;
+  border-color: #ffffff18;
+  background-color: #0d130f;
+}
+
+#orders .tablewrap {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-color: #ffffff14;
+  background: #0c120e;
+}
+
+#orders table {
+  min-width: 1040px;
+  width: 100%;
+}
+
+#orders th {
+  z-index: 1;
+  padding: 13px 12px;
+  color: #aeb9b0;
+  font-size: 10px;
+  letter-spacing: .8px;
+  white-space: nowrap;
+}
+
+#orders td {
+  padding: 13px 12px;
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+#orders tbody tr:hover {
+  background: linear-gradient(90deg, #ff6b3510, #ff6b3503);
+}
+
+#orders td > strong {
+  color: #f5f7f4;
+}
+
+#orders td small {
+  color: #8d9a90;
+}
+
+#orders [data-order-status] {
+  min-width: 154px;
+  min-height: 38px;
+  margin: 0;
+  border: 1px solid #ff6b3550;
+  border-radius: 9px;
+  background-color: #171711;
+  color: #ffb08f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#orders [data-order-status]:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+#orders .order-detail {
+  max-width: 260px;
+}
+
+#orders .order-detail summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  color: #ff9a76;
+}
+
+#orders .order-detail[open] summary {
+  margin-bottom: 4px;
+}
+
+#orders .order-detail-content {
+  border-color: #ff6b3525;
+  background: linear-gradient(145deg, #171e18, #101511);
+  box-shadow: 0 10px 24px #00000025;
+}
+
+#orders .order-item-cost {
+  min-width: 170px;
+  margin: 0 0 8px;
+  padding: 9px;
+  border: 1px solid #ffffff12;
+  border-radius: 9px;
+  background: #ffffff05;
+}
+
+#orders .order-item-cost strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #e9eee9;
+  font-size: 12px;
+}
+
+#orders .order-item-cost-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+#orders .order-item-cost-controls input {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+}
+
+#orders .order-item-cost-controls button {
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid #ff6b3545;
+  border-radius: 7px;
+  background: #ff6b3512;
+  color: #ffad8b;
+  white-space: nowrap;
+}
+
+#orders .order-page-buttons button:not(:disabled):hover,
+#orders #exportOrdersCSV:hover {
+  border-color: #ff6b35;
+  background: #ff6b3518;
+  color: #ffb08f;
+}
+
+#orders .order-page-number {
+  min-width: 62px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  #orders table {
+    min-width: 980px;
+  }
+
+  #orders .order-date-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #orders #exportOrdersCSV {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 650px) {
+  #orders {
+    padding: 14px;
+  }
+
+  #orders .order-stats {
+    gap: 8px;
+  }
+
+  #orders .order-stat-card {
+    padding: 12px 11px;
+  }
+
+  #orders .order-stat-card span {
+    font-size: 9px;
+    line-height: 1.45;
+  }
+
+  #orders .order-stat-card strong {
+    margin-top: 7px;
+    font-size: 20px;
+  }
+
+  #orders .order-toolbar,
+  #orders .order-date-toolbar {
+    padding: 11px;
+  }
+
+  #orders .order-date-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  #orders #exportOrdersCSV {
+    grid-column: auto;
+  }
+
+  #orders .order-detail {
+    max-width: 210px;
+  }
+
+  #orders .order-pagination {
+    padding-top: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #orders .order-stat-card,
+  #orders tbody tr {
+    transition: none;
+  }
+}
+/* PHOENIX HUB — order desk refinement END */
+
