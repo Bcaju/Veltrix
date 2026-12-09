@@ -1,7 +1,7 @@
 :root {
     --bg: #080808;
     --panel: #111713;
-    --lime: #B8FF00;
+    --lime: #ff6b35;
     --white: #FFFFFF;
     --muted: #C0C0C0;
     --line: #303a31
@@ -45,7 +45,7 @@ header {
     top: 0;
     z-index: 10;
     background: #080b09ed;
-    border-bottom: 1px solid #52641c;
+    border-bottom: 1px solid #71351f;
     backdrop-filter: blur(12px)
 }
 
@@ -888,7 +888,7 @@ section {
 
 /* Cart added confirmation */
 .cart-added-message {
-  color: #39d98a;
+  color: #ff6b35;
   font-size: 13px;
   font-weight: 700;
   margin: 8px 0 0;
@@ -901,7 +901,7 @@ section {
 }
 
 .cart-added-message {
-  color: #39d98a;
+  color: #ff6b35;
   font-size: 13px;
   font-weight: 700;
   margin: 8px 0 0;
@@ -961,7 +961,7 @@ section {
   padding: 14px;
   border: 0;
   border-radius: 9px;
-  background: #39d98a;
+  background: #ff6b35;
   color: #07110b;
   font-weight: 800;
   cursor: pointer;
@@ -989,8 +989,8 @@ section {
   padding: 7px 13px;
   margin: 10px 0;
   border-radius: 20px;
-  background: #203c2c;
-  color: #39d98a;
+  background: #3a211a;
+  color: #ff6b35;
   font-weight: 700;
 }
 
