@@ -132,7 +132,7 @@ button:hover { border-color: var(--lime); }
   font-weight: 800;
 }
 
-.primary:hover { background: #d0ff55; }
+.primary:hover { background: #ff8a5c; }
 
 .login {
   width: min(420px, 100%);
@@ -1272,7 +1272,7 @@ dialog .panelhead h2 { margin: 0; }
 
 .phoenix-admin-brand small {
   display: block;
-  color: #B8FF00;
+  color: #ff6b35;
   font-size: 9px;
   letter-spacing: 2px;
   margin-top: 4px;
@@ -1329,7 +1329,7 @@ dialog .panelhead h2 { margin: 0; }
 
 .admin-nav .nav:hover,
 .admin-nav .nav.active {
-  color: #b8ff00;
+  color: #ff6b35;
   background: rgba(184, 255, 0, .09);
   border-color: rgba(184, 255, 0, .2);
 }
@@ -1338,7 +1338,7 @@ dialog .panelhead h2 { margin: 0; }
   margin-top: auto;
   padding: 18px 8px 4px;
   border-top: 1px solid #29352b;
-  color: #b8ff00;
+  color: #ff6b35;
   font-size: 11px;
   letter-spacing: 1px;
 }
@@ -1431,7 +1431,7 @@ main {
   width: 20px;
   height: 2px;
   border-radius: 5px;
-  background: #b8ff00;
+  background: #ff6b35;
   transition: transform .2s, opacity .2s;
 }
 
@@ -2028,3 +2028,43 @@ main {
 
 
 
+
+
+/* PHOENIX HUB — admin accessibility finishing */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #ff6b35;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+@media (max-width: 520px) {
+  main {
+    padding: 18px 14px;
+  }
+
+  .login {
+    padding: 24px 18px;
+  }
+
+  header,
+  .panelhead,
+  .welcome {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
