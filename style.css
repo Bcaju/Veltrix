@@ -1779,3 +1779,77 @@ button:disabled,
     transition-duration: .01ms !important;
   }
 }
+
+
+/* PHOENIX HUB — premium storefront finish */
+:root {
+  --phoenix-accent: #ff6b35;
+  --phoenix-accent-soft: #ff8a5c;
+  --phoenix-line: #303b33;
+}
+.hero { min-height: clamp(540px, 68vw, 700px); background-color: #080b09; }
+.hero:after {
+  background: radial-gradient(ellipse at 78% 42%, #ff6b351c 0%, transparent 38%),
+    linear-gradient(90deg, #080b09 0%, #080b09ed 29%, #080b096b 59%, #080b0920 100%),
+    linear-gradient(0deg, #080b09 0%, transparent 25%);
+}
+.hero-copy { max-width: 660px; padding: clamp(76px, 9vw, 118px) 0; }
+.hero .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--phoenix-accent-soft); letter-spacing: .24em; }
+.hero .eyebrow:before { content: ""; width: 28px; height: 2px; background: var(--phoenix-accent); box-shadow: 0 0 14px #ff6b3570; }
+.hero h1 { max-width: 700px; font-size: clamp(46px, 6.6vw, 82px); line-height: .98; letter-spacing: -.045em; text-wrap: balance; }
+.hero h1 span { color: var(--phoenix-accent); text-shadow: 0 8px 34px #ff6b3524; }
+.hero-copy p { max-width: 500px; font-size: clamp(16px, 1.5vw, 19px); }
+.hero .actions .btn { min-height: 50px; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.hero .actions .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px #ff6b3530; }
+.hero .actions .btn.alt { border: 1px solid #ffffff35; background: #ffffff0b; color: #fff; }
+.hero .actions .btn.alt:hover { border-color: var(--phoenix-accent); background: #ff6b3514; }
+
+.shop-section { background: radial-gradient(ellipse at 50% 0%, #ff6b3509, transparent 48%), #0b100d; }
+.shop-section .section-title { letter-spacing: -.035em; }
+.shop-toolbar input:focus, .shop-toolbar select:focus { border-color: var(--phoenix-accent); box-shadow: 0 0 0 3px #ff6b3520; }
+.shop-products { align-items: stretch; }
+.shop-card {
+  display: flex; flex-direction: column; border-color: var(--phoenix-line); border-radius: 14px;
+  background: linear-gradient(155deg, #151d17 0%, #101611 100%); box-shadow: 0 8px 24px #00000018;
+  transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+.shop-card:hover { transform: translateY(-6px); border-color: #ff6b3590; box-shadow: 0 18px 36px #00000045, 0 0 0 1px #ff6b3515; }
+.shop-image-wrap { height: 220px; background: linear-gradient(135deg, #1b251e, #111713); }
+.shop-image { transition: transform .45s ease; }
+.shop-card:hover .shop-image { transform: scale(1.045); }
+.shop-category { background: var(--phoenix-accent); color: #17100c; box-shadow: 0 5px 16px #00000035; }
+.shop-card-body { display: flex; flex: 1; flex-direction: column; padding: 18px; }
+.shop-card-body h3 { line-height: 1.4; }
+.shop-description { flex: 1; }
+.shop-card-bottom { margin-top: auto; border-color: #ffffff12; }
+.shop-price { color: var(--phoenix-accent-soft); font-weight: 900; }
+
+@media (max-width: 850px) {
+  header { height: auto; }
+  .nav { min-height: 72px; height: auto; flex-wrap: wrap; justify-content: space-between; padding: 10px 0 8px; row-gap: 8px; }
+  .nav > nav {
+    display: flex; order: 3; width: 100%; gap: 24px; overflow-x: auto; padding: 8px 2px 10px;
+    white-space: nowrap; scrollbar-width: thin; scrollbar-color: #ff6b3570 transparent;
+  }
+  .nav > nav a { flex: 0 0 auto; font-size: 13px; }
+}
+@media (max-width: 650px) {
+  .hero { min-height: 500px; }
+  .hero:after { background: linear-gradient(90deg, #080b09f5 0%, #080b09d9 58%, #080b0980 100%), linear-gradient(0deg, #080b09 0%, transparent 45%); }
+  .hero-copy { padding: 54px 0 66px; }
+  .hero h1 { font-size: clamp(36px, 9vw, 54px); line-height: 1.02; letter-spacing: -.04em; }
+  .hero .eyebrow { font-size: 10px; letter-spacing: .18em; }
+  .shop-image-wrap { height: 175px; }
+  .shop-card { border-radius: 12px; }
+}
+@media (max-width: 380px) {
+  .nav > nav { gap: 18px; }
+  .phoenix-brand-text small { letter-spacing: 1.4px; }
+  .shop-products { gap: 10px; }
+  .shop-image-wrap { height: 145px; }
+  .shop-card-body { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-card, .shop-image, .hero .actions .btn { transition: none; }
+  .shop-card:hover, .hero .actions .btn:hover { transform: none; }
+}
