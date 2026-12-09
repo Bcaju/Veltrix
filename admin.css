@@ -1055,6 +1055,202 @@ dialog .panelhead h2 { margin: 0; }
 }
 
 
+
+/* ===== PHOENIX HUB CUSTOMER ANALYTICS 2.0 ===== */
+#customerAnalyticsSection {
+  scroll-margin-top: 24px;
+  overflow: hidden;
+  border-color: #ff6b3530;
+  background:
+    radial-gradient(ellipse at 100% 0, #ff6b3512, transparent 38%),
+    linear-gradient(150deg, #151d17, #101511);
+}
+
+#customerAnalyticsSection > .panelhead {
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+#customerAnalyticsSection > .panelhead .label {
+  color: #ff9a76;
+}
+
+#customerAnalyticsSection .customer-summary {
+  gap: 12px;
+  margin: 18px 0 26px;
+}
+
+#customerAnalyticsSection .customer-summary-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid #ffffff14;
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 100% 0, #ff6b3518, transparent 52%),
+    linear-gradient(145deg, #1a241d, #111713);
+  box-shadow: 0 10px 24px #00000018;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+#customerAnalyticsSection .customer-summary-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #ffad8b, #ff6b35);
+}
+
+#customerAnalyticsSection .customer-summary-card:hover {
+  transform: translateY(-3px);
+  border-color: #ff6b3560;
+  box-shadow: 0 14px 28px #00000028;
+}
+
+#customerAnalyticsSection .customer-summary-card small {
+  color: #9aa79d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  line-height: 1.5;
+}
+
+#customerAnalyticsSection .customer-summary-card strong {
+  margin-top: 10px;
+  color: #ff9a76;
+  font-size: clamp(25px, 3vw, 34px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+#customerAnalyticsSection h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 22px 0 12px;
+  color: #f2f5f2;
+  font-size: 15px;
+}
+
+#customerAnalyticsSection #topCustomers {
+  margin-top: 0;
+}
+
+#customerAnalyticsSection .customer-table-wrap {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid #ffffff12;
+  border-radius: 11px;
+  background: #0c120e;
+}
+
+#customerAnalyticsSection .customer-table {
+  min-width: 600px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+#customerAnalyticsSection .customer-table th {
+  position: sticky;
+  top: 0;
+  padding: 14px 13px;
+  background: #19221b;
+  color: #aab6ac;
+  font-size: 10px;
+  letter-spacing: .65px;
+  white-space: nowrap;
+}
+
+#customerAnalyticsSection .customer-table td {
+  padding: 14px 13px;
+  border-bottom: 1px solid #ffffff0d;
+  color: #dce4dd;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+#customerAnalyticsSection .customer-table tbody tr {
+  transition: background .16s ease;
+}
+
+#customerAnalyticsSection .customer-table tbody tr:hover {
+  background: linear-gradient(90deg, #ff6b3512, #ff6b3503);
+}
+
+#customerAnalyticsSection .customer-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+#customerAnalyticsSection .customer-table td:first-child {
+  color: #f5f7f4;
+  font-weight: 700;
+}
+
+#customerAnalyticsSection .customer-table td:last-child {
+  color: #ffad8b;
+  font-variant-numeric: tabular-nums;
+}
+
+#customerAnalyticsSection > .muted:last-child {
+  margin-top: 13px;
+  line-height: 1.65;
+}
+
+@media (max-width: 650px) {
+  #customerAnalyticsSection {
+    padding: 15px;
+  }
+
+  #customerAnalyticsSection .customer-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 14px 0 22px;
+  }
+
+  #customerAnalyticsSection .customer-summary-card {
+    padding: 14px 12px;
+  }
+
+  #customerAnalyticsSection .customer-summary-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  #customerAnalyticsSection .customer-summary-card strong {
+    font-size: 25px;
+  }
+
+  #customerAnalyticsSection .customer-table th,
+  #customerAnalyticsSection .customer-table td {
+    padding: 12px 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  #customerAnalyticsSection .customer-summary {
+    grid-template-columns: 1fr;
+  }
+
+  #customerAnalyticsSection .customer-summary-card:last-child {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #customerAnalyticsSection .customer-summary-card,
+  #customerAnalyticsSection .customer-table tbody tr {
+    transition: none;
+  }
+
+  #customerAnalyticsSection .customer-summary-card:hover {
+    transform: none;
+  }
+}
+/* ===== PHOENIX HUB CUSTOMER ANALYTICS 2.0 END ===== */
+
+
 /* ===== VELTRIX MOBILE ADMIN ===== */
 
 @media (max-width: 700px) {
