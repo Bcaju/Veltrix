@@ -770,12 +770,15 @@ app.post("/api/orders", requireUser, async (req, res) => {
 
     const quantities = new Map();
     for (const item of requestedItems) {
-      const id = String(item.productId || "");
+      if (!item || typeof item !== "object" || Array.isArray(item)) return res.status(400).json({error:"Барааны мэдээлэл буруу байна."});
+      const id = String(item.productId || "").toLowerCase();
       const quantity = Number(item.quantity);
       if (!mongoose.isValidObjectId(id) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
         return res.status(400).json({ error: "Барааны мэдээлэл буруу байна." });
       }
-      quantities.set(id, (quantities.get(id) || 0) + quantity);
+      const combined = (quantities.get(id) || 0) + quantity;
+      if (combined > 99) return res.status(400).json({error:"Барааны тоо хэтэрсэн байна."});
+      quantities.set(id, combined);
     }
 
     const products = await Product.find({
@@ -818,6 +821,7 @@ app.post("/api/orders", requireUser, async (req, res) => {
       statusHistory: [{ status: "Шинэ" }]
     };
     let order;
+    if (loyaltyEnabled && (!mongoose.isValidObjectId(req.userId) || !await User.exists({_id:req.userId}))) return res.status(401).json({error:"Invalid account"});
     if (!loyaltyEnabled) {
       if (data.redeemPoints !== undefined && data.redeemPoints !== 0) return res.status(400).json({error:"Loyalty unavailable"});
       order = await Order.create(payload);
@@ -1120,7 +1124,7 @@ app.patch("/api/admin/orders/:id/status", requireAdmin, async (req, res) => {
         if (status === "Цуцалсан") await loyaltyLedger.reverse(order.userId, order._id, session);
       }
       // Баталгаажуулах үед үлдэгдэл хасах
-      if (status === "Баталгаажсан" && !order.stockDeducted) {
+      if ((status === "Баталгаажсан" || (order.loyalty && ["Бэлтгэж байна","Хүргэлтэд гарсан","Дууссан"].includes(status))) && !order.stockDeducted) {
         for (const item of order.items) {
           const product = await Product.findOneAndUpdate(
             {
