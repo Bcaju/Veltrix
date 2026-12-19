@@ -32,3 +32,20 @@ jobs:
       - run: npm audit --audit-level=moderate
       - run: npm test
       - run: node --test integration/customer-api.cjs
+      - name: Start isolated loyalty replica set
+        run: |
+          docker run -d --name loyalty-mongo -p 27018:27018 mongo:8.0 --port 27018 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            if docker exec loyalty-mongo mongosh --port 27018 --quiet --eval 'db.adminCommand({ping:1})'; then break; fi
+            sleep 2
+          done
+          docker exec loyalty-mongo mongosh --port 27018 --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27018"}]})'
+          for i in $(seq 1 30); do
+            if docker exec loyalty-mongo mongosh --port 27018 --quiet --eval 'if (!db.hello().isWritablePrimary) quit(1)'; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: node --test integration/loyalty-ledger.cjs
+      - name: Stop loyalty MongoDB
+        if: always()
+        run: docker rm -f loyalty-mongo || true
