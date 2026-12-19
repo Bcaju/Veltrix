@@ -9,6 +9,10 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 
 const app = express();
+const loyaltyEnabled = process.env.LOYALTY_ENABLED === "true";
+const { createLedger } = require("./loyalty-ledger");
+const { quote } = require("./loyalty-engine");
+let loyaltyLedger;
 
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -123,6 +127,7 @@ const orderSchema = new mongoose.Schema({
     quantity: Number
   }],
   total: { type: Number, required: true, min: 0 },
+  loyalty: { type: mongoose.Schema.Types.Mixed, default: undefined },
   stockDeducted: { type: Boolean, default: false },
   status: {
     type: String,
@@ -771,7 +776,7 @@ app.post("/api/orders", requireUser, async (req, res) => {
       total += product.price * quantity;
     }
 
-    const order = await Order.create({
+    const payload = {
       userId: req.userId,
       orderNumber: "VX-" + Date.now().toString(36).toUpperCase(),
       customerName,
@@ -783,15 +788,37 @@ app.post("/api/orders", requireUser, async (req, res) => {
       items: orderItems,
       total,
       statusHistory: [{ status: "Шинэ" }]
-    });
+    };
+    let order;
+    if (!loyaltyEnabled) {
+      if (data.redeemPoints !== undefined && data.redeemPoints !== 0) return res.status(400).json({error:"Loyalty unavailable"});
+      order = await Order.create(payload);
+    } else {
+      const session = await mongoose.startSession();
+      try {
+        await session.withTransaction(async () => {
+          const userId = new mongoose.Types.ObjectId(req.userId);
+          const [history] = await Order.aggregate([{ $match: { userId, status: "Дууссан" } }, { $group: { _id: null, total: { $sum: "$total" } } }]).session(session);
+          const balance = Math.max(0, await loyaltyLedger.balance(userId, session));
+          let pricing;
+          try { pricing = quote({ subtotal: total, totalSpent: history?.total || 0, balance, redeemPoints: data.redeemPoints ?? 0 }); }
+          catch (e) { e.statusCode = 400; throw e; }
+          order = new Order({ ...payload, orderNumber: "VX-" + new mongoose.Types.ObjectId().toString().toUpperCase(), total: pricing.netPaid, loyalty: pricing });
+          if (pricing.redeemPoints) await loyaltyLedger.redeem(userId, order._id, pricing.redeemPoints, session);
+          await order.save({ session });
+        });
+      } finally { await session.endSession(); }
+    }
 
     res.status(201).json({
       ok: true,
       orderNumber: order.orderNumber,
       total: order.total,
+      ...(order.loyalty ? { loyalty: order.loyalty } : {}),
       message: "Захиалга амжилттай бүртгэгдлээ."
     });
   } catch (error) {
+    if (error.statusCode === 400 || error.message === "Insufficient points") return res.status(400).json({error:"Оноо эсвэл төлбөрийн дүн буруу байна."});
     console.error("Create order error:", error);
     res.status(500).json({ error: "Захиалга бүртгэхэд алдаа гарлаа." });
   }
@@ -1020,6 +1047,13 @@ app.patch("/api/admin/orders/:id/status", requireAdmin, async (req, res) => {
         throw error;
       }
 
+      if (order.loyalty) {
+        if (order.status === "Цуцалсан" && status !== "Цуцалсан" || order.status === "Дууссан" && !["Дууссан","Цуцалсан"].includes(status)) {
+          const error = new Error("Loyalty order cannot reopen"); error.statusCode = 409; throw error;
+        }
+        if (status === "Дууссан") await loyaltyLedger.earn(order.userId, order._id, order.total, session);
+        if (status === "Цуцалсан") await loyaltyLedger.reverse(order.userId, order._id, session);
+      }
       // Баталгаажуулах үед үлдэгдэл хасах
       if (status === "Баталгаажсан" && !order.stockDeducted) {
         for (const item of order.items) {
@@ -1779,6 +1813,8 @@ app.use((err, req, res, next) => {
 mongoose.connect(MONGODB_URI)
   .then(async () => {
     console.log("MongoDB connected successfully.");
+    loyaltyLedger = createLedger(mongoose.connection.getClient(), mongoose.connection.db);
+    if (loyaltyEnabled || await Order.exists({ loyalty: { $exists: true } })) await loyaltyLedger.init();
 
     // Хуучин захиалгуудыг утасны дугаараар хэрэглэгчтэй холбох
     const users = await User.find().select("_id phone").lean();
