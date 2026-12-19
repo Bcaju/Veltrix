@@ -855,22 +855,15 @@ app.get("/api/admin/customers", requireAdmin, async (req, res) => {
       { name: { $regex: escaped, $options: "i" } },
       ...(digits ? [{ phone: { $regex: digits } }] : [])
     ] } : {};
-    const [users, total] = await Promise.all([
-      User.find(filter).select("_id name phone createdAt").sort({ createdAt: -1, _id: -1 })
-        .skip((page - 1) * limit).limit(limit).lean(),
-      User.countDocuments(filter)
-    ]);
-    const stats = await Order.aggregate([
-      { $match: { userId: { $in: users.map(user => user._id) } } },
-      { $group: { _id: "$userId", orderCount: { $sum: 1 },
-        totalSpent: { $sum: { $cond: [{ $eq: ["$status", "Дууссан"] }, "$total", 0] } } } }
-    ]);
-    const byId = new Map(stats.map(item => [String(item._id), item]));
+    const { tiers, customerPipeline } = require("./customer-management");
+    const tier = String(req.query.tier || "");
+    if (tier && !tiers.some(item => item.name === tier)) {
+      return res.status(400).json({ error: "Зэрэглэл буруу байна." });
+    }
+    const [result] = await User.aggregate(customerPipeline(filter, Order.collection.name, tier, page, limit));
     res.set("Cache-Control", "no-store");
-    res.json({ customers: users.map(user => ({
-      ...user, orderCount: byId.get(String(user._id))?.orderCount || 0,
-      totalSpent: byId.get(String(user._id))?.totalSpent || 0
-    })), total, page, limit });
+    res.json({ customers: result?.customers || [], total: result?.count[0]?.total || 0,
+      page, limit, top: result?.top || [], summary: result?.summary[0] || { registered: 0, active: 0, repeat: 0, vip: 0 } });
   } catch (error) {
     console.error("Customer list error:", error.message);
     res.status(500).json({ error: "Хэрэглэгчийн мэдээлэл авахад алдаа гарлаа." });

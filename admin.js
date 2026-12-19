@@ -680,8 +680,8 @@ $("search").oninput = render;
 $("filter").onchange = render;
 
 
-/* Customer Management 3.0 */
-const cm = { page: 1, query: "", customer: null, historyPage: 1, listSeq: 0, historySeq: 0 };
+/* Customer Management 3.1 */
+const cm = { page: 1, query: "", tier: "", customer: null, historyPage: 1, listSeq: 0, historySeq: 0 };
 function cmCell(row, value) {
   const cell = row.insertCell();
   cell.textContent = String(value ?? "");
@@ -696,6 +696,10 @@ function cmReset() {
   cm.customer = null;
   cm.page = 1;
   cm.query = "";
+  cm.tier = "";
+  $("cmTier").value = "";
+  $("cmSummary").textContent = "";
+  $("cmTop").replaceChildren();
   $("cmSearch").value = "";
   $("cmRows").replaceChildren();
   $("cmHistoryRows").replaceChildren();
@@ -711,15 +715,27 @@ async function cmLoad() {
   $("cmRows").replaceChildren();
   $("cmPrev").disabled = $("cmNext").disabled = true;
   $("cmStatus").textContent = "Уншиж байна...";
+  $("cmSummary").textContent = "";
+  $("cmTop").replaceChildren();
   try {
-    const data = await api("/api/admin/customers?q=" + encodeURIComponent(cm.query) + "&page=" + cm.page);
+    const data = await api("/api/admin/customers?q=" + encodeURIComponent(cm.query) + "&page=" + cm.page + "&tier=" + encodeURIComponent(cm.tier));
     if (seq !== cm.listSeq || $("dashboard").hidden) return;
+    const summary = data.summary || {};
+    $("cmSummary").textContent = "Хайлтын хүрээнд: " + (summary.registered || 0) + " бүртгэлтэй · " + (summary.active || 0) + " сүүлийн 30 хоногт худалдан авсан · " + (summary.repeat || 0) + " давтан · " + (summary.vip || 0) + " VIP";
+    $("cmTop").replaceChildren();
+    for (const customer of data.top || []) {
+      const li = document.createElement("li");
+      li.textContent = customer.name + " — " + cmMoney(customer.totalSpent) + " · " + customer.tier;
+      $("cmTop").append(li);
+    }
     for (const customer of data.customers) {
       const row = $("cmRows").insertRow();
       cmCell(row, customer.name);
       cmCell(row, customer.phone);
       cmCell(row, customer.orderCount);
       cmCell(row, cmMoney(customer.totalSpent));
+      cmCell(row, customer.tier);
+      cmCell(row, customer.lastPurchase ? new Date(customer.lastPurchase).toLocaleDateString("mn-MN", { timeZone: "Asia/Ulaanbaatar" }) : "—");
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = "Түүх харах";
@@ -766,6 +782,7 @@ async function cmLoadHistory() {
 $("cmSearchForm").addEventListener("submit", event => {
   event.preventDefault();
   cm.query = $("cmSearch").value.trim();
+  cm.tier = $("cmTier").value;
   cm.page = 1;
   cmLoad();
 });
