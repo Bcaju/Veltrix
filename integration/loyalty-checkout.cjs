@@ -46,4 +46,16 @@ test("loyalty checkout API", {timeout:90000}, async t => {
   assert.equal((await status(next._id,"Дууссан")).status,409);
   assert.equal((await status(order._id,"Цуцалсан")).status,200);
   assert.equal(await balance(),0);
+  const rewards = async (page=1) => fetch(base+"/api/account/rewards?page="+page,{headers:{cookie:userCookie}});
+  const response = await rewards();
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("cache-control"),"no-store");
+  const profile = await response.json();
+  assert.equal(profile.balance,0);
+  assert.equal(profile.tier,"VIP Diamond");
+  assert.equal(profile.progress,100);
+  assert.equal(profile.redeemableMnt,0);
+  assert.ok(profile.events.length>=3);
+  assert.deepEqual((await (await rewards(2)).json()).events,[]);
+  assert.equal((await fetch(base+"/api/account/rewards")).status,401);
 });
