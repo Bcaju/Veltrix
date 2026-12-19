@@ -811,6 +811,7 @@ function openAccount() {
   }
 
   document.getElementById("accountBackdrop").classList.add("show");
+  loadRewardsProfile();
 }
 
 async function openAccountOrders() {
@@ -1265,3 +1266,52 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* ===== LIVE CHAT END ===== */
 
+
+let rewardsRequest = 0;
+async function loadRewardsProfile(page = 1) {
+  const panel = document.getElementById("rewardsProfile");
+  const requestId = ++rewardsRequest;
+  const owner = currentUser;
+  panel.hidden = true;
+  panel.replaceChildren();
+  const add = (tag, value, parent = panel) => {
+    const el = document.createElement(tag);
+    el.textContent = value;
+    parent.append(el);
+    return el;
+  };
+  try {
+    const response = await fetch("/api/account/rewards?page=" + page, {cache:"no-store"});
+    const data = await response.json();
+    if (requestId !== rewardsRequest || owner !== currentUser || !document.getElementById("accountBackdrop").classList.contains("show")) return;
+    if (!response.ok) throw new Error("Rewards unavailable");
+    if (!data.enabled) return;
+    panel.hidden = false;
+    const fmt = n => Number(n).toLocaleString("mn-MN");
+    add("h3","PHOENIX REWARDS");
+    add("p",data.tier + " · " + data.discountPercent + "% хөнгөлөлт");
+    add("strong",fmt(data.balance) + " points").className = "rewards-balance";
+    add("p","Зарцуулах боломжтой: " + fmt(data.redeemableMnt) + " ₮");
+    const progress = add("progress","");
+    progress.max=100; progress.value=data.progress;
+    progress.setAttribute("aria-label","Зэрэглэлийн ахиц");
+    add("p",data.nextTier ? data.nextTier + " хүртэл " + fmt(data.remaining) + " ₮" : "Дээд зэрэглэл");
+    add("h4","Онооны түүх");
+    const labels={earn:"Оноо авсан",redeem:"Оноо зарцуулсан",reverse:"Буцаалт"};
+    if (!data.events.length) add("p","Гүйлгээ байхгүй.");
+    for (const event of data.events) {
+      const row=add("div",""); row.className="rewards-event";
+      add("span",(labels[event.kind]||"Гүйлгээ")+" · "+new Date(event.createdAt).toLocaleDateString("mn-MN"),row);
+      add("strong",(event.delta>0?"+":"")+fmt(event.delta),row);
+    }
+    const nav=add("div",""); nav.className="rewards-nav";
+    for(const [label,target,enabled] of [["Өмнөх",page-1,page>1],["Дараах",page+1,data.hasMore]]) {
+      const btn=add("button",label,nav);btn.type="button";btn.disabled=!enabled;btn.addEventListener("click",()=>loadRewardsProfile(target));
+    }
+  } catch {
+    if(requestId===rewardsRequest && owner===currentUser && document.getElementById("accountBackdrop").classList.contains("show")) {
+      panel.hidden=false;panel.replaceChildren();add("p","Урамшууллын мэдээлэл ачаалж чадсангүй.");
+      const retry=add("button","Дахин оролдох");retry.type="button";retry.onclick=()=>loadRewardsProfile(page);
+    }
+  }
+}
