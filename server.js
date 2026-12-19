@@ -843,6 +843,56 @@ app.post("/api/orders/track", requireUser, async (req, res) => {
 });
 
 // Админ борлуулалтын статистик
+// Customer Management 3.0 — registered customers only.
+app.get("/api/admin/customers", requireAdmin, async (req, res) => {
+  try {
+    const q = String(req.query.q || "").trim().slice(0, 100);
+    const page = Math.min(10000, Math.max(1, parseInt(req.query.page, 10) || 1));
+    const limit = 20;
+    const escaped = q.replace(/[.*+?^$()|[\]\\]/g, char => "\\" + char);
+    const digits = q.replace(/\D/g, "");
+    const filter = q ? { $or: [
+      { name: { $regex: escaped, $options: "i" } },
+      ...(digits ? [{ phone: { $regex: digits } }] : [])
+    ] } : {};
+    const { tiers, customerPipeline } = require("./customer-management");
+    const tier = String(req.query.tier || "");
+    if (tier && !tiers.some(item => item.name === tier)) {
+      return res.status(400).json({ error: "Зэрэглэл буруу байна." });
+    }
+    const [result] = await User.aggregate(customerPipeline(filter, Order.collection.name, tier, page, limit));
+    res.set("Cache-Control", "no-store");
+    res.json({ customers: result?.customers || [], total: result?.count[0]?.total || 0,
+      page, limit, top: result?.top || [], summary: result?.summary[0] || { registered: 0, active: 0, repeat: 0, vip: 0 } });
+  } catch (error) {
+    console.error("Customer list error:", error.message);
+    res.status(500).json({ error: "Хэрэглэгчийн мэдээлэл авахад алдаа гарлаа." });
+  }
+});
+
+app.get("/api/admin/customers/:id/orders", requireAdmin, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ error: "Хэрэглэгчийн ID буруу байна." });
+    }
+    const user = await User.findById(req.params.id).select("_id name phone").lean();
+    if (!user) return res.status(404).json({ error: "Хэрэглэгч олдсонгүй." });
+    const page = Math.min(10000, Math.max(1, parseInt(req.query.page, 10) || 1));
+    const limit = 20;
+    const filter = { userId: user._id };
+    const [orders, total] = await Promise.all([
+      Order.find(filter).select("orderNumber status total createdAt items.name items.quantity items.price")
+        .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Order.countDocuments(filter)
+    ]);
+    res.set("Cache-Control", "no-store");
+    res.json({ customer: user, orders, total, page, limit });
+  } catch (error) {
+    console.error("Customer orders error:", error.message);
+    res.status(500).json({ error: "Захиалгын түүх авахад алдаа гарлаа." });
+  }
+});
+
 app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
   try {
     const orders = await Order.find()

@@ -48,6 +48,7 @@
           <span>STORE MANAGEMENT</span><span class="nav-chevron">⌄</span>
         </button>
         <div class="nav-group-links" id="navStore">
+          <a class="nav" href="#customerManagement">♙ Хэрэглэгчийн удирдлага</a>
           <a class="nav" href="#orders">▤ Захиалгууд</a>
           <a class="nav" href="#products">▣ Барааны бүртгэл</a>
           <a class="nav" href="#inventory">▥ Барааны нөөц</a>
@@ -131,6 +132,30 @@
         </div>
         <span class="live">● SYSTEM READY</span>
       </div>
+
+      <section class="panel" id="customerManagement" style="margin-bottom:28px">
+        <div class="panelhead"><div><p class="label">CUSTOMER MANAGEMENT 3.1</p><h2>Хэрэглэгчийн удирдлага</h2></div></div>
+        <form id="cmSearchForm">
+          <label for="cmSearch">Нэр эсвэл утасны дугаар</label>
+          <input id="cmSearch" type="search" maxlength="100" placeholder="Хэрэглэгч хайх">
+          <label for="cmTier">Зэрэглэл</label><select id="cmTier"><option value="">Бүгд</option><option>Bronze</option><option>Silver</option><option>Gold</option><option>VIP Diamond</option></select>
+          <button type="submit">Хайх / Шинэчлэх</button>
+        </form>
+        <p id="cmSummary" class="muted"></p>
+        <details><summary>Шилдэг 10 худалдан авагч (хайлтын хүрээнд)</summary><ol id="cmTop"></ol></details>
+        <p id="cmStatus" role="status" class="muted"></p>
+        <div style="overflow-x:auto"><table><thead><tr><th>Нэр</th><th>Утас</th><th>Захиалга</th><th>Нийт худалдан авалт</th><th>Зэрэглэл</th><th>Сүүлчийн худалдан авалт</th><th>Түүх</th></tr></thead><tbody id="cmRows"></tbody></table></div>
+        <button id="cmPrev" type="button" disabled>Өмнөх</button>
+        <button id="cmNext" type="button" disabled>Дараах</button>
+        <section id="cmHistory" hidden>
+          <h3 id="cmHistoryTitle"></h3>
+          <p id="cmHistoryStatus" role="status" class="muted"></p>
+          <div style="overflow-x:auto"><table><thead><tr><th>Дугаар</th><th>Огноо</th><th>Төлөв</th><th>Дүн</th><th>Бараа</th></tr></thead><tbody id="cmHistoryRows"></tbody></table></div>
+          <button id="cmHistoryPrev" type="button" disabled>Өмнөх</button>
+          <button id="cmHistoryNext" type="button" disabled>Дараах</button>
+          <button id="cmClose" type="button">Хаах</button>
+        </section>
+      </section>
 
       <section class="panel" id="salesStats" style="margin-bottom:28px">
         <div class="panelhead">

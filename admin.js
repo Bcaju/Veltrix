@@ -34,6 +34,7 @@ async function api(url, options = {}) {
 }
 
 function showLogin() {
+  cmReset();
   $("login").hidden = false;
   $("dashboard").hidden = true;
   $("logout").hidden = true;
@@ -44,6 +45,8 @@ function showLogin() {
 }
 
 function enter() {
+  cmReset();
+  cmLoad();
   $("login").hidden = true;
   $("dashboard").hidden = false;
   $("logout").hidden = false;
@@ -675,6 +678,126 @@ $("rows").addEventListener("click", event => {
 
 $("search").oninput = render;
 $("filter").onchange = render;
+
+
+/* Customer Management 3.1 */
+const cm = { page: 1, query: "", tier: "", customer: null, historyPage: 1, listSeq: 0, historySeq: 0 };
+function cmCell(row, value) {
+  const cell = row.insertCell();
+  cell.textContent = String(value ?? "");
+  return cell;
+}
+function cmMoney(value) {
+  return Number(value || 0).toLocaleString("mn-MN") + " ₮";
+}
+function cmReset() {
+  cm.listSeq++;
+  cm.historySeq++;
+  cm.customer = null;
+  cm.page = 1;
+  cm.query = "";
+  cm.tier = "";
+  $("cmTier").value = "";
+  $("cmSummary").textContent = "";
+  $("cmTop").replaceChildren();
+  $("cmSearch").value = "";
+  $("cmRows").replaceChildren();
+  $("cmHistoryRows").replaceChildren();
+  $("cmHistoryTitle").textContent = "";
+  $("cmHistoryStatus").textContent = "";
+  $("cmStatus").textContent = "";
+  $("cmHistory").hidden = true;
+  $("cmPrev").disabled = $("cmNext").disabled = true;
+  $("cmHistoryPrev").disabled = $("cmHistoryNext").disabled = true;
+}
+async function cmLoad() {
+  const seq = ++cm.listSeq;
+  $("cmRows").replaceChildren();
+  $("cmPrev").disabled = $("cmNext").disabled = true;
+  $("cmStatus").textContent = "Уншиж байна...";
+  $("cmSummary").textContent = "";
+  $("cmTop").replaceChildren();
+  try {
+    const data = await api("/api/admin/customers?q=" + encodeURIComponent(cm.query) + "&page=" + cm.page + "&tier=" + encodeURIComponent(cm.tier));
+    if (seq !== cm.listSeq || $("dashboard").hidden) return;
+    const summary = data.summary || {};
+    $("cmSummary").textContent = "Хайлтын хүрээнд: " + (summary.registered || 0) + " бүртгэлтэй · " + (summary.active || 0) + " сүүлийн 30 хоногт худалдан авсан · " + (summary.repeat || 0) + " давтан · " + (summary.vip || 0) + " VIP";
+    $("cmTop").replaceChildren();
+    for (const customer of data.top || []) {
+      const li = document.createElement("li");
+      li.textContent = customer.name + " — " + cmMoney(customer.totalSpent) + " · " + customer.tier;
+      $("cmTop").append(li);
+    }
+    for (const customer of data.customers) {
+      const row = $("cmRows").insertRow();
+      cmCell(row, customer.name);
+      cmCell(row, customer.phone);
+      cmCell(row, customer.orderCount);
+      cmCell(row, cmMoney(customer.totalSpent));
+      cmCell(row, customer.tier);
+      cmCell(row, customer.lastPurchase ? new Date(customer.lastPurchase).toLocaleDateString("mn-MN", { timeZone: "Asia/Ulaanbaatar" }) : "—");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Түүх харах";
+      button.addEventListener("click", () => {
+        cm.customer = customer._id;
+        cm.historyPage = 1;
+        cmLoadHistory();
+      });
+      row.insertCell().append(button);
+    }
+    $("cmStatus").textContent = data.total ? "Нийт " + data.total + " хэрэглэгч · Хуудас " + data.page : "Хэрэглэгч олдсонгүй.";
+    $("cmPrev").disabled = data.page <= 1;
+    $("cmNext").disabled = data.page * data.limit >= data.total;
+  } catch (error) {
+    if (seq === cm.listSeq) $("cmStatus").textContent = error.message;
+  }
+}
+async function cmLoadHistory() {
+  const seq = ++cm.historySeq;
+  $("cmHistory").hidden = false;
+  $("cmHistoryRows").replaceChildren();
+  $("cmHistoryTitle").textContent = "";
+  $("cmHistoryPrev").disabled = $("cmHistoryNext").disabled = true;
+  $("cmHistoryStatus").textContent = "Уншиж байна...";
+  try {
+    const data = await api("/api/admin/customers/" + encodeURIComponent(cm.customer) + "/orders?page=" + cm.historyPage);
+    if (seq !== cm.historySeq || $("dashboard").hidden) return;
+    $("cmHistoryTitle").textContent = data.customer.name + " — Захиалгын түүх";
+    for (const order of data.orders) {
+      const row = $("cmHistoryRows").insertRow();
+      cmCell(row, order.orderNumber);
+      cmCell(row, new Date(order.createdAt).toLocaleDateString("mn-MN"));
+      cmCell(row, order.status);
+      cmCell(row, cmMoney(order.total));
+      cmCell(row, (order.items || []).map(item => item.name + " × " + item.quantity).join(", "));
+    }
+    $("cmHistoryStatus").textContent = data.total ? "Нийт " + data.total + " захиалга · Хуудас " + data.page : "Захиалга байхгүй.";
+    $("cmHistoryPrev").disabled = data.page <= 1;
+    $("cmHistoryNext").disabled = data.page * data.limit >= data.total;
+  } catch (error) {
+    if (seq === cm.historySeq) $("cmHistoryStatus").textContent = error.message;
+  }
+}
+$("cmSearchForm").addEventListener("submit", event => {
+  event.preventDefault();
+  cm.query = $("cmSearch").value.trim();
+  cm.tier = $("cmTier").value;
+  cm.page = 1;
+  cmLoad();
+});
+$("cmPrev").onclick = () => { if (cm.page > 1) { cm.page--; cmLoad(); } };
+$("cmNext").onclick = () => { cm.page++; cmLoad(); };
+$("cmHistoryPrev").onclick = () => { if (cm.historyPage > 1) { cm.historyPage--; cmLoadHistory(); } };
+$("cmHistoryNext").onclick = () => { cm.historyPage++; cmLoadHistory(); };
+$("cmClose").onclick = () => {
+  cm.historySeq++;
+  cm.customer = null;
+  $("cmHistory").hidden = true;
+  $("cmHistoryRows").replaceChildren();
+  $("cmHistoryTitle").textContent = "";
+  $("cmHistoryStatus").textContent = "";
+};
 
 (async function init() {
   try {
