@@ -46,6 +46,7 @@ jobs:
           done
           exit 1
       - run: node --test integration/loyalty-ledger.cjs
+      - run: node --test integration/loyalty-checkout.cjs
       - name: Stop loyalty MongoDB
         if: always()
         run: docker rm -f loyalty-mongo || true
