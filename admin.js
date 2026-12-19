@@ -1677,3 +1677,43 @@ document.querySelectorAll(".business-question").forEach(button => {
   });
 })();
 /* ===== PHOENIX COLLAPSIBLE ADMIN NAVIGATION END ===== */
+
+/* Admin Rewards Center */
+(() => {
+  const form=document.getElementById("arForm");
+  if(!form)return;
+  const el=id=>document.getElementById(id);
+  const fmt=n=>Number(n).toLocaleString("mn-MN");
+  const add=(parent,tag,value)=>{const node=document.createElement(tag);node.textContent=value;parent.append(node);return node;};
+  let seq=0,historySeq=0,query="",tier="";
+  const button=(parent,label,fn,disabled=false)=>{const b=add(parent,"button",label);b.type="button";b.disabled=disabled;b.onclick=fn;return b;};
+  async function history(id,page=1){
+    const token=++historySeq, panel=el("arHistory");panel.replaceChildren();add(panel,"p","Ачаалж байна...");
+    try{
+      const data=await api("/api/admin/rewards/"+encodeURIComponent(id)+"/events?page="+page);
+      if(token!==historySeq)return;
+      panel.replaceChildren();
+      if(!data.enabled)return;
+      add(panel,"h3",data.customer.name+" — Онооны түүх");
+      const labels={earn:"Олгосон",redeem:"Зарцуулсан",reverse:"Буцаалт"};
+      for(const event of data.events){const row=add(panel,"div","");row.className="ar-row";add(row,"span",labels[event.kind]||event.kind);add(row,"span",new Date(event.createdAt).toLocaleString("mn-MN"));add(row,"strong",fmt(event.delta));add(row,"span","Үлдэгдэл: "+fmt(event.balanceAfter));}
+      if(!data.events.length)add(panel,"p","Гүйлгээ байхгүй.");
+      button(panel,"Өмнөх",()=>history(id,page-1),page===1);button(panel,"Дараах",()=>history(id,page+1),!data.hasMore);
+    }catch{if(token===historySeq)panel.textContent="Гүйлгээ ачаалж чадсангүй.";}
+  }
+  async function load(page=1){
+    const token=++seq;++historySeq;
+    for(const id of ["arSummary","arList","arNav","arHistory"])el(id).replaceChildren();
+    el("arStatus").textContent="Ачаалж байна...";
+    try{
+      const data=await api("/api/admin/rewards?"+new URLSearchParams({q:query,tier,page:String(page)}));
+      if(token!==seq)return;
+      if(!data.enabled){el("arStatus").textContent="Loyalty идэвхгүй байна.";return;}
+      el("arStatus").textContent="Хайлтын үр дүн: "+fmt(data.total);
+      for(const [label,value] of [["Хэрэглэгч",data.summary.customers],["Зарцуулах оноо",data.summary.availablePoints],["Онооны өр",data.summary.debtPoints],["VIP Diamond",data.summary.vip]]){const card=add(el("arSummary"),"div","");add(card,"span",label);add(card,"strong",fmt(value));}
+      for(const customer of data.customers){const row=add(el("arList"),"div","");row.className="ar-row";add(row,"strong",customer.name);add(row,"span",customer.phone);add(row,"span",customer.tier);add(row,"strong",fmt(customer.balance)+" PTS");button(row,"Түүх",()=>history(customer._id));}
+      button(el("arNav"),"Өмнөх",()=>load(page-1),page===1);button(el("arNav"),"Дараах",()=>load(page+1),page*data.limit>=data.total);
+    }catch{if(token===seq)el("arStatus").textContent="Мэдээлэл ачаалж чадсангүй.";}
+  }
+  form.addEventListener("submit",event=>{event.preventDefault();query=el("arQuery").value;tier=el("arTier").value;load();});
+})();
