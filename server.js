@@ -493,6 +493,34 @@ app.get("/api/auth/me", requireUser, async (req, res) => {
   }
 });
 
+app.get("/api/account/rewards", requireUser, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (!loyaltyEnabled) return res.json({ enabled: false });
+  if (!mongoose.isValidObjectId(req.userId)) return res.status(401).json({error:"Invalid account"});
+  try {
+    const userId = new mongoose.Types.ObjectId(req.userId);
+    if (!await User.exists({_id:userId})) return res.status(404).json({error:"Account not found"});
+    const page = Math.min(10000, Math.max(1, parseInt(req.query.page,10)||1));
+    const {tiers,customerTier} = require("./customer-management");
+    const {discounts} = require("./loyalty-engine");
+    const session = await mongoose.startSession();
+    let result;
+    try {
+      await session.withTransaction(async () => {
+        const [stats] = await Order.aggregate([{$match:{userId,status:"Дууссан"}},{$group:{_id:null,total:{$sum:"$total"}}}]).session(session);
+        const totalSpent = stats?.total || 0;
+        const tier = customerTier(totalSpent);
+        const current = tiers.find(x=>x.name===tier);
+        const next = tiers[tiers.indexOf(current)-1] || null;
+        const balance = await loyaltyLedger.balance(userId,session);
+        const events = await mongoose.connection.db.collection("loyalty_events").find({userId},{session,projection:{kind:1,delta:1,balanceAfter:1,createdAt:1}}).sort({createdAt:-1,_id:-1}).skip((page-1)*20).limit(21).toArray();
+        result = {enabled:true,balance,redeemableMnt:Math.max(0,balance)*10,tier,discountPercent:discounts[tier],totalSpent,nextTier:next?.name||null,remaining:next?Math.max(0,next.min-totalSpent):0,progress:next?Math.max(0,Math.min(100,Math.floor((totalSpent-current.min)*100/(next.min-current.min)))):100,page,hasMore:events.length>20,events:events.slice(0,20)};
+      },{readConcern:{level:"snapshot"}});
+    } finally { await session.endSession(); }
+    res.json(result);
+  } catch(error) { console.error("Rewards error:",error.message); res.status(500).json({error:"Урамшууллын мэдээлэл авахад алдаа гарлаа."}); }
+});
+
 app.get("/api/account/orders", requireUser, async (req, res) => {
   try {
     const orders = await Order.find({ userId: req.userId })

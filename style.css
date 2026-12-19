@@ -2011,3 +2011,15 @@ footer {
   .contact .btn, .contact-row a { transition: none; }
   .contact .btn:hover { transform: none; }
 }
+
+.rewards-profile[hidden]{display:none}
+.rewards-profile{margin:16px 0;padding:18px;border:1px solid #80652c;border-radius:16px;background:linear-gradient(145deg,#171b25,#29241b);color:#f8fafc;overflow-wrap:anywhere}
+.rewards-profile h3{color:#f5cc75;letter-spacing:.08em;margin:0 0 10px}
+.rewards-profile p{margin:8px 0;color:#e2e8f0}
+.rewards-balance{display:block;font-size:clamp(24px,5vw,36px);color:#fff}
+.rewards-profile progress{width:100%;height:12px;accent-color:#e5b957}
+.rewards-event{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff25;font-size:13px}
+.rewards-nav{display:flex;gap:8px;margin-top:12px}
+.rewards-profile button{padding:8px 12px;border:1px solid #b99a58;border-radius:8px;background:#29241b;color:#fff;cursor:pointer}
+.rewards-profile button:disabled{opacity:.45;cursor:default}
+@media(max-width:480px){.rewards-profile{padding:12px}.rewards-event{flex-wrap:wrap}}
