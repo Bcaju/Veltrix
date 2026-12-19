@@ -18,16 +18,16 @@ function createLedger(client, db) {
     await events.createIndex({ orderId: 1, kind: 1 }, { unique: true });
     await events.createIndex({ userId: 1, createdAt: -1 });
   }
-  async function apply(user, order, kind, amount) {
+  async function apply(user, order, kind, amount, externalSession) {
     const userId = id(user), orderId = id(order);
     const key = { orderId, kind };
-    // Initialize outside transaction; unique index protects concurrent initialization.
-    try {
+    // Standalone calls initialize outside their transaction.
+    if (!externalSession) try {
       await accounts.updateOne({ userId }, { $setOnInsert: { balance: 0 } }, { upsert: true });
     } catch (e) { if (e.code !== 11000) throw e; }
-    const session = client.startSession();
-    try {
-      return await session.withTransaction(async () => {
+    const session = externalSession || client.startSession();
+    const work = async () => {
+        if (externalSession) await accounts.updateOne({ userId }, { $setOnInsert: { balance: 0 } }, { upsert: true, session });
         const guard = await orders.findOneAndUpdate({ _id: orderId }, { $setOnInsert: { userId }, $inc: { version: 1 } }, { upsert: true, session, returnDocument: "after" });
         if (!guard.userId.equals(userId)) throw new Error("Order ownership mismatch");
         const prior = await events.findOne(key, { session });
@@ -53,15 +53,17 @@ function createLedger(client, db) {
         const event = { ...key, userId, delta, balanceAfter: account.balance, createdAt: new Date() };
         await events.insertOne(event, { session });
         return event;
-      }, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } });
-    } finally { await session.endSession(); }
+    };
+    if (externalSession) return work();
+    try { return await session.withTransaction(work, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } }); }
+    finally { await session.endSession(); }
   }
   return {
     init,
-    earn: (user, order, netPaid) => apply(user, order, "earn", earnPoints(netPaid)),
-    redeem: (user, order, points) => apply(user, order, "redeem", -positive(points)),
-    reverse: (user, order) => apply(user, order, "reverse", 0),
-    balance: async user => (await accounts.findOne({ userId: id(user) }))?.balance ?? 0
+    earn: (user, order, netPaid, session) => apply(user, order, "earn", earnPoints(netPaid), session),
+    redeem: (user, order, points, session) => apply(user, order, "redeem", -positive(points), session),
+    reverse: (user, order, session) => apply(user, order, "reverse", 0, session),
+    balance: async (user, session) => (await accounts.findOne({ userId: id(user) }, { session }))?.balance ?? 0
   };
 }
 module.exports = { createLedger };
