@@ -48,6 +48,7 @@
           <span>STORE MANAGEMENT</span><span class="nav-chevron">⌄</span>
         </button>
         <div class="nav-group-links" id="navStore">
+          <a class="nav" href="#adminRewards">★ Rewards Center</a>
           <a class="nav" href="#customerManagement">♙ Хэрэглэгчийн удирдлага</a>
           <a class="nav" href="#orders">▤ Захиалгууд</a>
           <a class="nav" href="#products">▣ Барааны бүртгэл</a>
@@ -133,7 +134,14 @@
         <span class="live">● SYSTEM READY</span>
       </div>
 
-      <section class="panel" id="customerManagement" style="margin-bottom:28px">
+      <section class="panel ar-panel" id="adminRewards">
+  <div class="panelhead"><div><p class="label">PHOENIX REWARDS 4.0</p><h2>Урамшууллын төв</h2></div></div>
+  <form id="arForm" class="ar-controls"><input id="arQuery" placeholder="Нэр эсвэл утас" aria-label="Хэрэглэгч хайх"><select id="arTier" aria-label="Зэрэглэл"><option value="">Бүх зэрэглэл</option><option>Bronze</option><option>Silver</option><option>Gold</option><option>VIP Diamond</option></select><button type="submit">Хайх / Шинэчлэх</button></form>
+  <p id="arStatus" role="status">Мэдээлэл харахын тулд Хайх / Шинэчлэх дарна уу.</p>
+  <div id="arSummary" class="ar-summary"></div><div id="arList" class="ar-list"></div><div id="arNav" class="ar-controls"></div>
+  <div id="arHistory" class="ar-list"></div>
+</section>
+<section class="panel" id="customerManagement" style="margin-bottom:28px">
         <div class="panelhead"><div><p class="label">CUSTOMER MANAGEMENT 3.1</p><h2>Хэрэглэгчийн удирдлага</h2></div></div>
         <form id="cmSearchForm">
           <label for="cmSearch">Нэр эсвэл утасны дугаар</label>
