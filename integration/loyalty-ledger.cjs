@@ -34,4 +34,19 @@ test("transactional loyalty ledger", {timeout:90000}, async t => {
   await ledger.reverse(user,cancelled);
   await assert.rejects(ledger.earn(user,cancelled,1000),/reversed/);
   assert.equal(await ledger.balance(user),10);
+  const concurrentUser=new ObjectId(), concurrentOrder=new ObjectId();
+  await Promise.all(Array.from({length:6},()=>ledger.earn(concurrentUser,concurrentOrder,10000)));
+  assert.equal(await ledger.balance(concurrentUser),10);
+  assert.equal(await db.collection("loyalty_events").countDocuments({orderId:concurrentOrder}),1);
+  const session=client.startSession();
+  const rollbackOrder=new ObjectId();
+  try {
+    await assert.rejects(session.withTransaction(async()=>{
+      await ledger.earn(concurrentUser,rollbackOrder,5000,session);
+      throw new Error("fixture rollback");
+    }),/fixture rollback/);
+  } finally {await session.endSession();}
+  assert.equal(await ledger.balance(concurrentUser),10);
+  assert.equal(await db.collection("loyalty_events").countDocuments({orderId:rollbackOrder}),0);
+  assert.equal(await ledger.balance(user),10);
 });
