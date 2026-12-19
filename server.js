@@ -849,7 +849,7 @@ app.get("/api/admin/customers", requireAdmin, async (req, res) => {
     const q = String(req.query.q || "").trim().slice(0, 100);
     const page = Math.min(10000, Math.max(1, parseInt(req.query.page, 10) || 1));
     const limit = 20;
-    const escaped = q.replace(/[.*+?^$()|[\]\\]/g, "\\app.get("/api/admin/analytics", requireAdmin, async (req, res) => {");
+    const escaped = q.replace(/[.*+?^$()|[\]\\]/g, char => "\\" + char);
     const digits = q.replace(/\D/g, "");
     const filter = q ? { $or: [
       { name: { $regex: escaped, $options: "i" } },
