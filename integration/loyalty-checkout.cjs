@@ -58,4 +58,14 @@ test("loyalty checkout API", {timeout:90000}, async t => {
   assert.ok(profile.events.length>=3);
   assert.deepEqual((await (await rewards(2)).json()).events,[]);
   assert.equal((await fetch(base+"/api/account/rewards")).status,401);
+  const otherId = new ObjectId();
+  await db.collection("users").insertOne({_id:otherId,name:"Other fixture",phone:"90000001",passwordHash:"fixture"});
+  const otherCookie = "veltrix_user="+jwt.sign({role:"user",userId:String(otherId)},secret);
+  const isolated = await fetch(base+"/api/account/rewards",{headers:{cookie:otherCookie}});
+  assert.equal(isolated.status,200);
+  const other = await isolated.json();
+  assert.equal(other.tier,"Bronze");
+  assert.equal(other.balance,0);
+  assert.equal(other.remaining,500000);
+  assert.deepEqual(other.events,[]);
 });
