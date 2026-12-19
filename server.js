@@ -770,12 +770,15 @@ app.post("/api/orders", requireUser, async (req, res) => {
 
     const quantities = new Map();
     for (const item of requestedItems) {
-      const id = String(item.productId || "");
+      if (!item || typeof item !== "object" || Array.isArray(item)) return res.status(400).json({error:"Барааны мэдээлэл буруу байна."});
+      const id = String(item.productId || "").toLowerCase();
       const quantity = Number(item.quantity);
       if (!mongoose.isValidObjectId(id) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
         return res.status(400).json({ error: "Барааны мэдээлэл буруу байна." });
       }
-      quantities.set(id, (quantities.get(id) || 0) + quantity);
+      const combined = (quantities.get(id) || 0) + quantity;
+      if (combined > 99) return res.status(400).json({error:"Барааны тоо хэтэрсэн байна."});
+      quantities.set(id, combined);
     }
 
     const products = await Product.find({
@@ -818,6 +821,7 @@ app.post("/api/orders", requireUser, async (req, res) => {
       statusHistory: [{ status: "Шинэ" }]
     };
     let order;
+    if (loyaltyEnabled && (!mongoose.isValidObjectId(req.userId) || !await User.exists({_id:req.userId}))) return res.status(401).json({error:"Invalid account"});
     if (!loyaltyEnabled) {
       if (data.redeemPoints !== undefined && data.redeemPoints !== 0) return res.status(400).json({error:"Loyalty unavailable"});
       order = await Order.create(payload);
@@ -899,6 +903,43 @@ app.post("/api/orders/track", requireUser, async (req, res) => {
 
 // Админ борлуулалтын статистик
 // Customer Management 3.0 — registered customers only.
+app.get("/api/admin/rewards", requireAdmin, async (req,res) => {
+  res.set("Cache-Control","no-store");
+  if (!loyaltyEnabled) return res.json({enabled:false});
+  try {
+    const {tiers,tierExpression}=require("./customer-management");
+    const tier=String(req.query.tier||"");
+    if(tier&&!tiers.some(x=>x.name===tier)) return res.status(400).json({error:"Зэрэглэл буруу байна."});
+    const q=String(req.query.q||"").trim().slice(0,100);
+    const escaped=q.replace(/[.*+?^$()|[\]\\]/g,c=>"\\"+c);
+    const page=Math.min(10000,Math.max(1,parseInt(req.query.page,10)||1));
+    const match=q?{$or:[{name:{$regex:escaped,$options:"i"}},{phone:{$regex:escaped}}]}:{};
+    const [result]=await User.aggregate([
+      {$match:match},{$project:{name:1,phone:1}},
+      {$lookup:{from:Order.collection.name,localField:"_id",foreignField:"userId",pipeline:[{$match:{status:"Дууссан"}},{$group:{_id:null,total:{$sum:"$total"}}}],as:"spent"}},
+      {$lookup:{from:"loyalty_accounts",localField:"_id",foreignField:"userId",pipeline:[{$project:{balance:1}}],as:"account"}},
+      {$set:{totalSpent:{$ifNull:[{$first:"$spent.total"},0]},balance:{$ifNull:[{$first:"$account.balance"},0]}}},
+      {$unset:["spent","account"]},{$set:{tier:tierExpression()}},
+      ...(tier?[{$match:{tier}}]:[]),
+      {$facet:{customers:[{$sort:{balance:-1,_id:1}},{$skip:(page-1)*20},{$limit:20}],count:[{$count:"total"}],summary:[{$group:{_id:null,customers:{$sum:1},availablePoints:{$sum:{$max:[0,"$balance"]}},debtPoints:{$sum:{$max:[0,{$multiply:[-1,"$balance"]}]}},vip:{$sum:{$cond:[{$eq:["$tier","VIP Diamond"]},1,0]}}}}]}}
+    ]);
+    res.json({enabled:true,page,limit:20,customers:result.customers,total:result.count[0]?.total||0,summary:result.summary[0]||{customers:0,availablePoints:0,debtPoints:0,vip:0}});
+  } catch(e){console.error("Admin rewards:",e.message);res.status(500).json({error:"Урамшууллын мэдээлэл авахад алдаа гарлаа."});}
+});
+app.get("/api/admin/rewards/:id/events",requireAdmin,async(req,res)=>{
+  res.set("Cache-Control","no-store");
+  if(!loyaltyEnabled)return res.json({enabled:false});
+  if(!mongoose.isValidObjectId(req.params.id))return res.status(400).json({error:"ID буруу байна."});
+  try{
+    const userId=new mongoose.Types.ObjectId(req.params.id);
+    const customer=await User.findById(userId).select("name phone").lean();
+    if(!customer)return res.status(404).json({error:"Хэрэглэгч олдсонгүй."});
+    const page=Math.min(10000,Math.max(1,parseInt(req.query.page,10)||1));
+    const events=await mongoose.connection.db.collection("loyalty_events").find({userId},{projection:{kind:1,delta:1,balanceAfter:1,createdAt:1,orderId:1}}).sort({createdAt:-1,_id:-1}).skip((page-1)*20).limit(21).toArray();
+    res.json({enabled:true,customer,page,hasMore:events.length>20,events:events.slice(0,20)});
+  }catch(e){console.error("Admin rewards history:",e.message);res.status(500).json({error:"Гүйлгээ авахад алдаа гарлаа."});}
+});
+
 app.get("/api/admin/customers", requireAdmin, async (req, res) => {
   try {
     const q = String(req.query.q || "").trim().slice(0, 100);
@@ -1083,7 +1124,7 @@ app.patch("/api/admin/orders/:id/status", requireAdmin, async (req, res) => {
         if (status === "Цуцалсан") await loyaltyLedger.reverse(order.userId, order._id, session);
       }
       // Баталгаажуулах үед үлдэгдэл хасах
-      if (status === "Баталгаажсан" && !order.stockDeducted) {
+      if ((status === "Баталгаажсан" || (order.loyalty && ["Бэлтгэж байна","Хүргэлтэд гарсан","Дууссан"].includes(status))) && !order.stockDeducted) {
         for (const item of order.items) {
           const product = await Product.findOneAndUpdate(
             {
