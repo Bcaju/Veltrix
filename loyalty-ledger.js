@@ -12,6 +12,7 @@ function positive(n) {
 function createLedger(client, db) {
   const accounts = db.collection("loyalty_accounts");
   const events = db.collection("loyalty_events");
+  const orders = db.collection("loyalty_order_guards");
   async function init() {
     await accounts.createIndex({ userId: 1 }, { unique: true });
     await events.createIndex({ orderId: 1, kind: 1 }, { unique: true });
@@ -27,6 +28,8 @@ function createLedger(client, db) {
     const session = client.startSession();
     try {
       return await session.withTransaction(async () => {
+        const guard = await orders.findOneAndUpdate({ _id: orderId }, { $setOnInsert: { userId }, $inc: { version: 1 } }, { upsert: true, session, returnDocument: "after" });
+        if (!guard.userId.equals(userId)) throw new Error("Order ownership mismatch");
         const prior = await events.findOne(key, { session });
         if (prior) {
           if (!prior.userId.equals(userId) || (kind !== "reverse" && prior.delta !== amount)) throw new Error("Conflicting replay");
